@@ -75,19 +75,18 @@ class _FaqItemState extends State<_FaqItem> {
           expanded: widget.open,
           child: GestureDetector(
             onTap: widget.onTap,
-            child: AnimatedContainer(
+            // Rounded borders must be one colour, so the coloured accent is a separate animated bar.
+            // (Do not use a hard-stop gradient here: AnimatedContainer lerps it and Flutter asserts.)
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Stack(children: [
+            AnimatedContainer(
               duration: const Duration(milliseconds: 300),
               curve: Curves.easeOutCubic,
-              clipBehavior: Clip.antiAlias,
-              // Rounded borders must be one colour; the coloured accent is drawn as a foreground bar.
               decoration: BoxDecoration(
                 color: widget.open ? AppColors.surfaceHi : AppColors.surface,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: AppColors.border),
-              ),
-              foregroundDecoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                gradient: LinearGradient(colors: [on ? c : Colors.transparent, Colors.transparent], stops: const [.006, .006]),
               ),
               padding: const EdgeInsets.fromLTRB(22, 20, 18, 20),
               child: Column(
@@ -141,6 +140,21 @@ class _FaqItemState extends State<_FaqItem> {
                   ),
                 ],
               ),
+            ),
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              child: IgnorePointer(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeOutCubic,
+                  width: 4,
+                  color: on ? c : Colors.transparent,
+                ),
+              ),
+            ),
+              ]),
             ),
           ),
         ),
