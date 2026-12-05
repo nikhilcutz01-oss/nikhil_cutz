@@ -18,7 +18,6 @@ class HeroSection extends StatefulWidget {
 
 class _HeroSectionState extends State<HeroSection> with TickerProviderStateMixin {
   late final AnimationController _enter = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
-  late final AnimationController _loop = AnimationController(vsync: this, duration: const Duration(seconds: 8))..repeat();
   final _pointer = ValueNotifier<Offset>(Offset.zero);
 
   @override
@@ -36,7 +35,6 @@ class _HeroSectionState extends State<HeroSection> with TickerProviderStateMixin
   @override
   void dispose() {
     _enter.dispose();
-    _loop.dispose();
     super.dispose();
   }
 
@@ -84,11 +82,11 @@ class _HeroSectionState extends State<HeroSection> with TickerProviderStateMixin
               Positioned.fill(
                 child: RepaintBoundary(
                   child: AnimatedBuilder(
-                    animation: Listenable.merge([_enter, _loop, _pointer]),
+                    animation: Listenable.merge([_enter, _pointer]),
                     builder: (_, _) => CustomPaint(
                       painter: WebPainter(
                         progress: _seg(0, .75, Curves.easeInOutCubic),
-                        sway: _loop.value,
+                        sway: 0,
                         anchor: const Offset(1.0, -.08),
                         parallax: _pointer.value * -30,
                         opacity: .16,
@@ -228,7 +226,33 @@ class _HeroSectionState extends State<HeroSection> with TickerProviderStateMixin
             ),
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 18),
+        _fade(
+          .3,
+          .55,
+          Transform.rotate(
+            angle: -.02,
+            alignment: Alignment.centerLeft,
+            child: Container(
+              padding: EdgeInsets.fromLTRB(14, mobile ? 7 : 9, 16, mobile ? 5 : 7),
+              decoration: BoxDecoration(
+                color: AppColors.red,
+                border: Border.all(color: Colors.black, width: 2),
+                boxShadow: const [BoxShadow(color: AppColors.blue, offset: Offset(5, 5))],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.home_work_rounded, color: Colors.white, size: mobile ? 20 : 26),
+                  const SizedBox(width: 10),
+                  Flexible(child: Text('REAL-ESTATE VIDEO EDITING', style: AppText.comic(mobile ? 17 : 26))),
+                ],
+              ),
+            ),
+          ),
+          dy: 16,
+        ),
+        const SizedBox(height: 18),
         _TaglineWords(t: _seg(.35, .75, Curves.linear), size: mobile ? 26 : 36),
         const SizedBox(height: 20),
         _fade(
@@ -290,14 +314,13 @@ class _HeroSectionState extends State<HeroSection> with TickerProviderStateMixin
     final drop = _seg(.25, .55, Curves.easeOutCubic);
     final tSwing = ((_enter.value - .4) * 2600 / 1000).clamp(0.0, 10.0);
     final swing = _enter.value < .4 ? .35 : .35 * math.exp(-1.6 * tSwing) * math.cos(5.2 * tSwing);
-    final idle = math.sin(_loop.value * math.pi * 2) * .015;
     final strand = context.isMobile ? 60.0 : 130.0;
     return Opacity(
       opacity: math.min(1, drop * 2),
       child: Transform.translate(
         offset: Offset(0, -260 * (1 - drop)),
         child: Transform.rotate(
-          angle: swing + idle,
+          angle: swing,
           alignment: Alignment.topCenter,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -338,15 +361,17 @@ class _ReelPhoneState extends State<_ReelPhone> {
   bool _hover = false;
   @override
   Widget build(BuildContext context) {
+    final thumb = thumbnailFor(heroRealEstateUrl);
+    const poster = Poster(icon: Icons.home_work_rounded, seed: 0);
     return Semantics(
       button: true,
-      label: 'Play showreel',
+      label: 'Play real-estate video editing sample',
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         onEnter: (_) => setState(() => _hover = true),
         onExit: (_) => setState(() => _hover = false),
         child: GestureDetector(
-          onTap: () => openVideo(context, url: showreelUrl, title: 'Nikhil Cutz Showreel'),
+          onTap: () => openVideo(context, url: heroRealEstateUrl, title: 'Real-Estate Video Editing'),
           child: TiltCard(
             borderRadius: 34,
             child: AspectRatio(
@@ -357,15 +382,15 @@ class _ReelPhoneState extends State<_ReelPhone> {
                   border: Border.all(color: Colors.white.withValues(alpha: .85), width: 3),
                   boxShadow: [
                     const BoxShadow(color: AppColors.blue, offset: Offset(10, 10)),
-                    BoxShadow(color: AppColors.red.withValues(alpha: .45), blurRadius: 60, spreadRadius: 4),
+                    BoxShadow(color: AppColors.red.withValues(alpha: .45), blurRadius: 40, spreadRadius: 2),
                   ],
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    const Poster(icon: Icons.movie_filter_rounded, seed: 0),
-                    HoverPreview(url: showreelUrl, active: _hover),
+                    poster,
+                    if (thumb != null) Image.network(thumb, fit: BoxFit.cover, errorBuilder: (_, _, _) => poster),
                     const DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -388,6 +413,19 @@ class _ReelPhoneState extends State<_ReelPhone> {
                         ),
                       ),
                     ),
+                    Positioned(
+                      top: 30,
+                      right: 14,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: Colors.black54,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.white24),
+                        ),
+                        child: Text('SAMPLE', style: AppText.label(9)),
+                      ),
+                    ),
                     Center(child: PlayBadge(size: 58, hot: _hover)),
                     Positioned(
                       left: 18,
@@ -396,14 +434,9 @@ class _ReelPhoneState extends State<_ReelPhone> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('SHOWREEL', style: AppText.comic(28)),
+                          Text('REAL ESTATE', style: AppText.comic(28)),
                           const SizedBox(height: 2),
-                          Text('30–45 sec of the best cuts', style: AppText.body(12.5, color: Colors.white70, height: 1.3)),
-                          const SizedBox(height: 10),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(3),
-                            child: const LinearProgressIndicator(value: .38, minHeight: 3, color: AppColors.red, backgroundColor: Colors.white24),
-                          ),
+                          Text('Listing reels & walkthrough edits', style: AppText.body(12.5, color: Colors.white70, height: 1.3)),
                         ],
                       ),
                     ),

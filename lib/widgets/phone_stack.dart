@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -49,7 +50,9 @@ class _PhoneStackCarouselState extends State<PhoneStackCarousel> with SingleTick
   @override
   void didUpdateWidget(PhoneStackCarousel old) {
     super.didUpdateWidget(old);
-    if (old.items != widget.items) {
+    // Compare contents, not identity: filtered categories hand in a fresh list on every parent rebuild,
+    // and treating that as a new list snapped the carousel back to the first card after each swipe.
+    if (!listEquals(old.items, widget.items)) {
       _pos.value = 0;
       _index = 0;
       _playing = false;
@@ -155,14 +158,14 @@ class _PhoneStackCarouselState extends State<PhoneStackCarousel> with SingleTick
         for (final i in order) {
           final d = i - p;
           final ad = d.abs();
-          if (ad > 3.6) continue;
-          final scale = math.pow(.82, math.min(ad, 3.6)).toDouble();
+          if (ad > 3.0) continue;
+          final scale = math.pow(.82, math.min(ad, 3.0)).toDouble();
           final travel = ad <= 1 ? ad : 1 + (ad - 1) * .66;
           final x = cx + d.sign * travel * _spacing;
           final cw = phoneW * scale;
           final ch = phoneH * scale;
           final morph = Curves.easeOut.transform((1 - ad).clamp(0.0, 1.0));
-          final opacity = (3.4 - ad).clamp(0.0, 1.0);
+          final opacity = (3.0 - ad).clamp(0.0, 1.0);
           final live = _playing && i == _index && ad < .02;
           cards.add(
             Positioned(
@@ -384,7 +387,7 @@ class _StackCardState extends State<_StackCard> {
               borderRadius: BorderRadius.circular(outerR),
               border: Border.all(color: Color.lerp(AppColors.border, const Color(0xFF3A3F55), m)!, width: lerpDouble(1, 2, m)!),
               boxShadow: [
-                BoxShadow(color: Colors.black.withValues(alpha: .55), blurRadius: 30, offset: const Offset(0, 18)),
+                BoxShadow(color: Colors.black.withValues(alpha: .55), blurRadius: lerpDouble(12, 30, m)!, offset: const Offset(0, 18)),
                 if (m > 0)
                   BoxShadow(
                     color: AppColors.blue.withValues(alpha: m * .9),
@@ -393,7 +396,7 @@ class _StackCardState extends State<_StackCard> {
                 if (m > 0)
                   BoxShadow(
                     color: AppColors.red.withValues(alpha: m * .35),
-                    blurRadius: 50 * m,
+                    blurRadius: 36 * m,
                   ),
               ],
             ),

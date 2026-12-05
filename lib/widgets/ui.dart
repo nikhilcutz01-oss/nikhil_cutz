@@ -504,8 +504,16 @@ class IconBadge extends StatelessWidget {
 
 /// Responsive grid that wraps children into equal-width columns.
 class ResponsiveGrid extends StatelessWidget {
-  const ResponsiveGrid({super.key, required this.children, this.minItemWidth = 300, this.spacing = 24, this.maxColumns = 3});
+  const ResponsiveGrid({
+    super.key,
+    required this.children,
+    this.minItemWidth = 300,
+    this.spacing = 24,
+    this.maxColumns = 3,
+    this.alignment = WrapAlignment.start,
+  });
   final List<Widget> children;
+  final WrapAlignment alignment;
   final double minItemWidth;
   final double spacing;
   final int maxColumns;
@@ -517,6 +525,7 @@ class ResponsiveGrid extends StatelessWidget {
         final cols = math.max(1, math.min(maxColumns, ((c.maxWidth + spacing) / (minItemWidth + spacing)).floor()));
         final w = (c.maxWidth - spacing * (cols - 1)) / cols;
         return Wrap(
+          alignment: alignment,
           spacing: spacing,
           runSpacing: spacing,
           children: [for (final ch in children) SizedBox(width: w, child: ch)],

@@ -19,14 +19,15 @@ class ServicesSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SectionHeader(
-            number: '04',
+            number: '03',
             eyebrow: 'Services',
-            title: 'Six Ways I Make Your Footage Hit',
+            title: 'Seven Ways I Make Your Footage Hit',
             subtitle: 'Focused services I deliver to a professional standard, from scroll-stopping reels to full podcast episodes.',
           ),
           const SizedBox(height: 50),
           ResponsiveGrid(
             minItemWidth: 320,
+            alignment: WrapAlignment.center,
             children: [
               for (var i = 0; i < services.length; i++)
                 Reveal(
