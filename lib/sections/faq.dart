@@ -18,7 +18,7 @@ class _FaqSectionState extends State<FaqSection> {
   Widget build(BuildContext context) {
     final wide = context.w >= 1000;
     final header = const SectionHeader(
-      number: '12',
+      number: '11',
       eyebrow: 'FAQ',
       title: 'Questions, Answered',
       subtitle: "Can't find what you need? Message me on WhatsApp or email and I'll reply quickly.",

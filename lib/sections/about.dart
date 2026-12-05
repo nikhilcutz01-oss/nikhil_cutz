@@ -17,7 +17,7 @@ class AboutSection extends StatelessWidget {
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeader(number: '05', eyebrow: 'About Me', title: "Hi, I'm Nikhil."),
+        const SectionHeader(number: '04', eyebrow: 'About Me', title: "Hi, I'm Nikhil."),
         const SizedBox(height: 8),
         Reveal(
           child: Text('A Video Editor & Creative Storyteller.', style: AppText.display(context.isMobile ? 24 : 30, color: AppColors.blueGlow)),
@@ -131,7 +131,7 @@ class _Portrait extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         ShaderMask(
-                          shaderCallback: (r) => const LinearGradient(colors: [AppColors.red, AppColors.blueGlow]).createShader(r),
+                          shaderCallback: (r) => const LinearGradient(colors: [AppColors.gold, AppColors.goldDeep]).createShader(r),
                           child: Text('NC', style: AppText.display(130)),
                         ),
                         Text('PHOTO COMING SOON', style: AppText.label(11, color: AppColors.textMute)),
@@ -207,7 +207,7 @@ class WhyChooseSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeader(number: '06', eyebrow: 'Why Choose Nikhil Cutz', title: 'An Editor Who Gets The Assignment'),
+          const SectionHeader(number: '05', eyebrow: 'Why Choose Nikhil Cutz', title: 'An Editor Who Gets The Assignment'),
           const SizedBox(height: 46),
           ResponsiveGrid(
             minItemWidth: 330,
@@ -294,7 +294,7 @@ class IndustriesSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeader(number: '07', eyebrow: 'Industries Served', title: 'Built For Creators And Businesses'),
+          const SectionHeader(number: '06', eyebrow: 'Industries Served', title: 'Built For Creators And Businesses'),
           const SizedBox(height: 46),
           ResponsiveGrid(
             minItemWidth: 260,

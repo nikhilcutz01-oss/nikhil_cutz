@@ -61,7 +61,7 @@ class WorkflowSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SectionHeader(
-            number: '08',
+            number: '07',
             eyebrow: 'Editing Workflow',
             title: 'Five Steps, Zero Guesswork',
             subtitle: 'From the first chat to the final file, you always know where your project is.',
@@ -209,7 +209,7 @@ class SoftwareSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeader(number: '09', eyebrow: 'Software & Skills', title: 'The Toolkit'),
+          const SectionHeader(number: '08', eyebrow: 'Software & Skills', title: 'The Toolkit'),
           const SizedBox(height: 44),
           ResponsiveGrid(
             minItemWidth: 250,
@@ -311,7 +311,7 @@ class ExpectSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeader(number: '10', eyebrow: 'What You Can Expect', title: 'Working With Me'),
+          const SectionHeader(number: '09', eyebrow: 'What You Can Expect', title: 'Working With Me'),
           const SizedBox(height: 44),
           ResponsiveGrid(
             minItemWidth: 250,

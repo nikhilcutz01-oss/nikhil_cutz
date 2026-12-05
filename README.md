@@ -38,7 +38,7 @@ Portfolio videos live in `lib/content/site_content.dart` (`projects`). Each `vid
 
 The current entries are **sample YouTube Shorts by other creators**, used only to demo the layout, and show a "SAMPLE" badge.
 Before launch, replace every link with Nikhil's own Shorts / Reels uploads and set `sample: false`.
-The showreel is still a branded placeholder clip at `web/videos/showreel.mp4`.
+The home hero shows a real-estate reel (`heroRealEstateUrl` in `lib/content/site_content.dart`), also a sample link for now.
 
 ### Phone stack carousel
 
