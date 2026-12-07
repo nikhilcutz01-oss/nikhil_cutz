@@ -180,12 +180,10 @@ class AnimatedWeb extends StatefulWidget {
 
 class _AnimatedWebState extends State<AnimatedWeb> with TickerProviderStateMixin {
   late final AnimationController _draw = AnimationController(vsync: this, duration: widget.duration)..forward();
-  late final AnimationController _sway = AnimationController(vsync: this, duration: const Duration(seconds: 7))..repeat();
 
   @override
   void dispose() {
     _draw.dispose();
-    _sway.dispose();
     super.dispose();
   }
 
@@ -194,11 +192,11 @@ class _AnimatedWebState extends State<AnimatedWeb> with TickerProviderStateMixin
     final still = MediaQuery.disableAnimationsOf(context);
     return RepaintBoundary(
       child: AnimatedBuilder(
-        animation: Listenable.merge([_draw, _sway]),
+        animation: _draw,
         builder: (_, _) => CustomPaint(
           painter: WebPainter(
             progress: still ? 1 : Curves.easeInOutCubic.transform(_draw.value),
-            sway: still ? 0 : _sway.value,
+            sway: 0,
             anchor: widget.anchor,
             color: widget.color,
             opacity: widget.opacity,

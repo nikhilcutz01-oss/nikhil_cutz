@@ -25,7 +25,7 @@ class _PricingSectionState extends State<PricingSection> {
       child: Column(
         children: [
           const SectionHeader(
-            number: '11',
+            number: '10',
             eyebrow: 'Pricing',
             title: 'Simple Pricing For India',
             subtitle: 'Transparent starting prices for reels. Every project is confirmed with a clear scope before work begins.',

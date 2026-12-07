@@ -19,7 +19,7 @@ class ContactSection extends StatelessWidget {
     final left = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeader(number: '13', eyebrow: "Let's Work Together", title: 'Have A Project In Mind?'),
+        const SectionHeader(number: '12', eyebrow: "Let's Work Together", title: 'Have A Project In Mind?'),
         const SizedBox(height: 4),
         Reveal(child: Text(contactCta, style: AppText.body(context.isMobile ? 15 : 17))),
         const SizedBox(height: 30),

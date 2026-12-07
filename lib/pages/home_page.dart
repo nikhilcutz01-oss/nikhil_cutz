@@ -107,7 +107,7 @@ class _HomePageState extends State<HomePage> {
                     children: [
                       _anchor(Sec.home, HeroSection(start: widget.introDone)),
                       const OnScreen(child: ServiceMarquee()),
-                      _anchor(Sec.work, const Column(children: [ShowreelSection(), PortfolioSection(), CaseStudiesSection()])),
+                      _anchor(Sec.work, const Column(children: [PortfolioSection(), CaseStudiesSection()])),
                       const SlashDivider(from: AppColors.bg, to: AppColors.bgAlt),
                       _anchor(Sec.services, const ServicesSection()),
                       const SlashDivider(flip: true, from: AppColors.bgAlt, to: AppColors.bg),
@@ -361,14 +361,14 @@ class _LogoState extends State<_Logo> {
                   width: 34,
                   height: 34,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [AppColors.red, AppColors.blue], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                    gradient: const LinearGradient(colors: [AppColors.gold, AppColors.goldDeep], begin: Alignment.topLeft, end: Alignment.bottomRight),
                     borderRadius: BorderRadius.circular(9),
-                    border: Border.all(color: Colors.white24),
+                    border: Border.all(color: Colors.black, width: 1.5),
                   ),
                   alignment: Alignment.center,
                   child: Transform.rotate(
                     angle: _h ? -.785 : 0,
-                    child: Text('NC', style: AppText.display(15)),
+                    child: Text('NC', style: AppText.display(15, color: Colors.black)),
                   ),
                 ),
               ),

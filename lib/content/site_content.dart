@@ -26,7 +26,7 @@ class HeroCopy {
   static const body =
       'I help content creators, personal brands, and businesses transform raw footage into engaging, '
       'high-quality videos that connect with audiences and strengthen their online presence.';
-  static const services = ['Short-Form Video Editing', 'YouTube Editing', 'Podcast Editing', 'UGC Editing', 'Brand Videos'];
+  static const services = ['Real-Estate Video Editing', 'Short-Form Video Editing', 'YouTube Editing', 'Podcast Editing', 'UGC Editing', 'Brand Videos'];
   static const supporting = 'Available for projects worldwide.';
 }
 
@@ -39,6 +39,12 @@ class Service {
 }
 
 const services = <Service>[
+  Service(
+    'Real-Estate Video Editing',
+    Icons.home_work_rounded,
+    'Property listing reels, walkthrough edits and short promos for agents, builders and developers.',
+    ['Listing reels', 'Walkthrough edits', 'Text callouts', 'Music sync', 'Contact CTA'],
+  ),
   Service(
     'Short-Form Video Editing',
     Icons.smartphone_rounded,
@@ -61,8 +67,8 @@ const services = <Service>[
   Service(
     'Brand & Business Videos',
     Icons.business_center_rounded,
-    'Business promos, product showcases, personal branding videos, real estate edits and corporate social content.',
-    ['Promos', 'Product showcases', 'Real estate', 'Corporate social'],
+    'Business promos, product showcases, personal branding videos and corporate social content.',
+    ['Promos', 'Product showcases', 'Personal branding', 'Corporate social'],
   ),
   Service(
     'YouTube Video Editing',
@@ -116,9 +122,8 @@ String? thumbnailFor(String url) {
   return id == null ? null : 'https://i.ytimg.com/vi/$id/hqdefault.jpg';
 }
 
-// PLACEHOLDER showreel clip in web/videos/. Replace with Nikhil's real showreel
-// (an MP4 in web/videos/ or a YouTube link).
-const showreelUrl = 'videos/showreel.mp4';
+// Real-estate reel shown on the home hero (sample for now; swap in Nikhil's own link).
+const heroRealEstateUrl = 'https://www.youtube.com/shorts/RxRiWnXKXHc';
 
 // SAMPLE videos: public YouTube Shorts by other creators, embedded with
 // YouTube's own player only to demo the layout. Replace every videoUrl with
@@ -251,14 +256,15 @@ class CaseStudy {
 }
 
 // PLACEHOLDER case studies: replace with real projects Nikhil can share.
+// Order on the site: Real-Estate, UGC & Video Ads, Podcast.
 const caseStudies = <CaseStudy>[
   CaseStudy(
-    'Podcast Episode → Clip Series',
-    'Podcast Editing',
-    'A long podcast episode needed to become a set of short clips for Instagram and YouTube Shorts.',
-    'Picked the strongest moments, cut multi-cam to the active speaker, added animated subtitles, B-roll and audio cleanup.',
-    'Vertical clips with consistent caption styling, ready to post.',
-    'https://www.youtube.com/shorts/OwuTc_mzyo8',
+    'Property Listing Reel',
+    'Real-Estate Video Editing',
+    'A property listing needed a short reel that shows off the space and brings in enquiries.',
+    'Cut the walkthrough footage to music, added text callouts for key features, smooth transitions, color correction and a contact CTA end card.',
+    'A vertical listing reel ready for Instagram, YouTube Shorts and WhatsApp status.',
+    'https://www.youtube.com/shorts/RxRiWnXKXHc',
   ),
   CaseStudy(
     'Product Launch UGC Ad',
@@ -267,6 +273,14 @@ const caseStudies = <CaseStudy>[
     'Rebuilt the edit around a hook in the first two seconds, product highlights, benefit captions and a CTA end card.',
     'Ad creative delivered in 9:16 and 1:1 for social placements.',
     'https://www.youtube.com/shorts/QNikDPdZxgU',
+  ),
+  CaseStudy(
+    'Podcast Episode → Clip Series',
+    'Podcast Editing',
+    'A long podcast episode needed to become a set of short clips for Instagram and YouTube Shorts.',
+    'Picked the strongest moments, cut multi-cam to the active speaker, added animated subtitles, B-roll and audio cleanup.',
+    'Vertical clips with consistent caption styling, ready to post.',
+    'https://www.youtube.com/shorts/OwuTc_mzyo8',
   ),
 ];
 
@@ -370,7 +384,7 @@ const faqs = <(String, String)>[
   ('Do you work with international clients?', 'Yes. I provide remote video editing services to clients worldwide.'),
   (
     'What type of videos do you edit?',
-    'I specialize in short-form videos, YouTube content, podcasts, UGC ads, talking-head videos and business promotional content.',
+    'I specialize in real-estate videos, short-form videos, YouTube content, podcasts, UGC ads, talking-head videos and business promotional content.',
   ),
   ('How do I share my raw footage?', 'You can share your footage through Google Drive or another mutually agreed file-sharing platform.'),
   (
