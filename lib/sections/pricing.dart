@@ -14,7 +14,8 @@ class PricingSection extends StatefulWidget {
 }
 
 class _PricingSectionState extends State<PricingSection> {
-  bool _monthly = false;
+  bool _monthly = true;
+  CurrencyOption _currency = currencies.first;
 
   @override
   Widget build(BuildContext context) {
@@ -27,13 +28,22 @@ class _PricingSectionState extends State<PricingSection> {
           const SectionHeader(
             number: '10',
             eyebrow: 'Pricing',
-            title: 'Simple Pricing For India',
+            title: 'Simple, Transparent Pricing',
             subtitle: 'Transparent starting prices for reels. Every project is confirmed with a clear scope before work begins.',
             center: true,
           ),
           const SizedBox(height: 36),
           Reveal(
-            child: _Toggle(monthly: _monthly, onChanged: (v) => setState(() => _monthly = v)),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 16,
+              runSpacing: 14,
+              children: [
+                _Toggle(monthly: _monthly, onChanged: (v) => setState(() => _monthly = v)),
+                _CurrencyDropdown(value: _currency, onChanged: (c) => setState(() => _currency = c)),
+              ],
+            ),
           ),
           const SizedBox(height: 40),
           AnimatedSwitcher(
@@ -46,25 +56,82 @@ class _PricingSectionState extends State<PricingSection> {
               ),
             ),
             child: ResponsiveGrid(
-              key: ValueKey(_monthly),
+              key: ValueKey('$_monthly-${_currency.code}'),
               minItemWidth: 300,
               children: [
                 for (var i = 0; i < tiers.length; i++)
                   Reveal(
                     style: RevealStyle.swingLeft,
                     delay: Duration(milliseconds: 110 * i),
-                    child: _PriceCard(t: tiers[i], monthly: _monthly),
+                    child: _PriceCard(t: tiers[i], monthly: _monthly, currency: _currency),
                   ),
               ],
             ),
           ),
           const SizedBox(height: 14),
           Reveal(
-            child: Text('Prices in Indian Rupees (INR). Single reels are up to 60 seconds.', style: AppText.body(13, color: AppColors.textMute)),
+            child: Text(
+              _currency.code == 'INR'
+                  ? 'Prices in Indian Rupees (INR). Single reels are up to 60 seconds.'
+                  : 'Converted from base INR (₹) at approximate rates for ${_currency.code}. Single reels are up to 60 seconds.',
+              textAlign: TextAlign.center,
+              style: AppText.body(13, color: AppColors.textMute),
+            ),
           ),
           const SizedBox(height: 44),
           const Reveal(style: RevealStyle.zoom, child: _IntlQuote()),
         ],
+      ),
+    );
+  }
+}
+
+class _CurrencyDropdown extends StatelessWidget {
+  const _CurrencyDropdown({required this.value, required this.onChanged});
+  final CurrencyOption value;
+  final ValueChanged<CurrencyOption> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 58,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(40),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<CurrencyOption>(
+          value: value,
+          dropdownColor: AppColors.surfaceHi,
+          borderRadius: BorderRadius.circular(16),
+          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.blueGlow, size: 22),
+          style: AppText.body(13.5, color: Colors.white, weight: FontWeight.w700, height: 1.2),
+          selectedItemBuilder: (context) => [
+            for (final c in currencies)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.currency_exchange_rounded, size: 16, color: AppColors.red),
+                  const SizedBox(width: 8),
+                  Text(c.code, style: AppText.body(13.5, color: Colors.white, weight: FontWeight.w800, height: 1.2)),
+                  const SizedBox(width: 4),
+                  Text('(${c.symbol.trim()})', style: AppText.body(12.5, color: AppColors.textDim, weight: FontWeight.w600, height: 1.2)),
+                ],
+              ),
+          ],
+          items: [
+            for (final c in currencies)
+              DropdownMenuItem<CurrencyOption>(
+                value: c,
+                child: Text(c.label, style: AppText.body(13.5, color: Colors.white, weight: FontWeight.w600, height: 1.2)),
+              ),
+          ],
+          onChanged: (c) {
+            if (c != null) onChanged(c);
+          },
+        ),
       ),
     );
   }
@@ -111,7 +178,7 @@ class _Toggle extends StatelessWidget {
           AnimatedPositioned(
             duration: const Duration(milliseconds: 380),
             curve: Curves.easeOutBack,
-            left: monthly ? w : 0,
+            left: monthly ? 0 : w,
             top: 0,
             bottom: 0,
             width: w,
@@ -123,7 +190,7 @@ class _Toggle extends StatelessWidget {
               ),
             ),
           ),
-          Row(mainAxisSize: MainAxisSize.min, children: [opt('Single Reel', false), opt('Monthly · 20 Reels', true)]),
+          Row(mainAxisSize: MainAxisSize.min, children: [opt('Monthly · 20 Reels', true), opt('Single Reel', false)]),
         ],
       ),
     );
@@ -131,9 +198,10 @@ class _Toggle extends StatelessWidget {
 }
 
 class _PriceCard extends StatefulWidget {
-  const _PriceCard({required this.t, required this.monthly});
+  const _PriceCard({required this.t, required this.monthly, required this.currency});
   final PriceTier t;
   final bool monthly;
+  final CurrencyOption currency;
   @override
   State<_PriceCard> createState() => _PriceCardState();
 }
@@ -144,6 +212,7 @@ class _PriceCardState extends State<_PriceCard> {
   Widget build(BuildContext context) {
     final t = widget.t;
     final hi = t.highlight;
+    final formattedPrice = formatConvertedPrice(t.amountInr, widget.currency);
     return MouseRegion(
       onEnter: (_) => setState(() => _h = true),
       onExit: (_) => setState(() => _h = false),
@@ -177,15 +246,21 @@ class _PriceCardState extends State<_PriceCard> {
                 ],
               ),
               const SizedBox(height: 18),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.end,
+                spacing: 8,
+                runSpacing: 4,
                 children: [
-                  Text(t.price, style: AppText.display(54)),
-                  const SizedBox(width: 8),
+                  Text(formattedPrice, style: AppText.display(widget.currency.code == 'AED' ? 44 : 54)),
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Text(widget.monthly ? '/ month' : '/ reel', style: AppText.body(14)),
                   ),
+                  if (widget.currency.code != 'INR')
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text('(Base ${t.price})', style: AppText.body(12.5, color: AppColors.textMute)),
+                    ),
                 ],
               ),
               const SizedBox(height: 18),
@@ -237,7 +312,7 @@ class _IntlQuote extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: CustomPaint(painter: HalftonePainter(color: AppColors.blue, fromTopLeft: false, opacity: .25)),
+            child: RepaintBoundary(child: CustomPaint(painter: HalftonePainter(color: AppColors.blue, fromTopLeft: false, opacity: .25))),
           ),
           Padding(
             padding: EdgeInsets.all(mobile ? 26 : 44),

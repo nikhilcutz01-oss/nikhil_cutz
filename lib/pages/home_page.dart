@@ -12,6 +12,7 @@ import '../sections/pricing.dart';
 import '../sections/process.dart';
 import '../sections/services.dart';
 import '../theme/app_theme.dart';
+import '../widgets/brand_logo.dart';
 import '../widgets/reveal.dart';
 import '../widgets/ui.dart';
 
@@ -60,7 +61,10 @@ class _HomePageState extends State<HomePage> {
 
   void _onScroll() {
     final p = _scroll.position;
-    _progress.value = p.maxScrollExtent <= 0 ? 0 : (p.pixels / p.maxScrollExtent).clamp(0, 1);
+    final nextProgress = p.maxScrollExtent <= 0 ? 0.0 : (p.pixels / p.maxScrollExtent).clamp(0.0, 1.0);
+    if ((nextProgress - _progress.value).abs() > .003 || nextProgress == 0 || nextProgress == 1) {
+      _progress.value = nextProgress;
+    }
     _scrolled.value = p.pixels > 40;
     final probe = MediaQuery.sizeOf(context).height * .35;
     var current = Sec.home;
@@ -86,7 +90,7 @@ class _HomePageState extends State<HomePage> {
 
   Widget _anchor(Sec s, Widget child) => KeyedSubtree(
     key: _keys[s],
-    child: OnScreen(child: child),
+    child: RepaintBoundary(child: OnScreen(child: child)),
   );
 
   @override
@@ -353,28 +357,13 @@ class _LogoState extends State<_Logo> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AnimatedRotation(
-                duration: const Duration(milliseconds: 500),
-                curve: Curves.easeOutBack,
-                turns: _h ? .125 : 0,
-                child: Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [AppColors.gold, AppColors.goldDeep], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                    borderRadius: BorderRadius.circular(9),
-                    border: Border.all(color: Colors.black, width: 1.5),
-                  ),
-                  alignment: Alignment.center,
-                  child: Transform.rotate(
-                    angle: _h ? -.785 : 0,
-                    child: Text('NC', style: AppText.display(15, color: Colors.black)),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
+              AnimatedBrandEmblem(size: 38, hovered: _h),
+              const SizedBox(width: 11),
               Text('NIKHIL', style: AppText.display(22)),
-              Text(' CUTZ', style: AppText.display(22, color: AppColors.red)),
+              ShaderMask(
+                shaderCallback: (r) => const LinearGradient(colors: [AppColors.red, AppColors.blueGlow]).createShader(r),
+                child: Text(' CUTZ', style: AppText.display(22)),
+              ),
             ],
           ),
         ),
@@ -443,8 +432,25 @@ class _WhatsAppFab extends StatefulWidget {
 }
 
 class _WhatsAppFabState extends State<_WhatsAppFab> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat();
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 2));
+  late final Animation<double> _pulseScale = Tween<double>(begin: 1.0, end: 1.45).animate(CurvedAnimation(parent: _c, curve: Curves.easeOut));
+  late final Animation<double> _pulseOpacity = Tween<double>(begin: .35, end: 0.0).animate(CurvedAnimation(parent: _c, curve: Curves.easeOut));
   bool _h = false;
+  bool _running = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final still = MediaQuery.disableAnimationsOf(context);
+    if (still && _running) {
+      _c.stop();
+      _running = false;
+    } else if (!still && !_running) {
+      _c.repeat();
+      _running = true;
+    }
+  }
+
   @override
   void dispose() {
     _c.dispose();
@@ -453,51 +459,56 @@ class _WhatsAppFabState extends State<_WhatsAppFab> with SingleTickerProviderSta
 
   @override
   Widget build(BuildContext context) {
-    return Reveal(
-      style: RevealStyle.zoom,
-      delay: const Duration(milliseconds: 1600),
-      child: Tooltip(
-        message: 'Chat on WhatsApp',
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          onEnter: (_) => setState(() => _h = true),
-          onExit: (_) => setState(() => _h = false),
-          child: GestureDetector(
-            onTap: () => openLink(Contact.whatsappUrl("Hi Nikhil, I'd like to discuss a video editing project.")),
-            child: Semantics(
-              button: true,
-              label: 'Chat on WhatsApp',
-              child: AnimatedBuilder(
-                animation: _c,
-                builder: (_, child) => Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Container(
-                      width: 58 + 26 * _c.value,
-                      height: 58 + 26 * _c.value,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: const Color(0xFF25D366).withValues(alpha: .35 * (1 - _c.value)),
+    return RepaintBoundary(
+      child: Reveal(
+        style: RevealStyle.zoom,
+        delay: const Duration(milliseconds: 1600),
+        child: Tooltip(
+          message: 'Chat on WhatsApp',
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            onEnter: (_) => setState(() => _h = true),
+            onExit: (_) => setState(() => _h = false),
+            child: GestureDetector(
+              onTap: () => openLink(Contact.whatsappUrl("Hi Nikhil, I'd like to discuss a video editing project.")),
+              child: Semantics(
+                button: true,
+                label: 'Chat on WhatsApp',
+                child: SizedBox(
+                  width: 58,
+                  height: 58,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.center,
+                    children: [
+                      ScaleTransition(
+                        scale: _pulseScale,
+                        child: FadeTransition(
+                          opacity: _pulseOpacity,
+                          child: const DecoratedBox(
+                            decoration: BoxDecoration(shape: BoxShape.circle, color: Color(0xFF25D366)),
+                            child: SizedBox(width: 58, height: 58),
+                          ),
+                        ),
                       ),
-                    ),
-                    child!,
-                  ],
-                ),
-                child: AnimatedScale(
-                  scale: _h ? 1.1 : 1,
-                  duration: const Duration(milliseconds: 200),
-                  child: Container(
-                    width: 58,
-                    height: 58,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Color(0xFF1FAF55),
-                      boxShadow: [
-                        BoxShadow(color: AppColors.blue, offset: Offset(3, 3)),
-                        BoxShadow(color: Colors.black54, blurRadius: 16),
-                      ],
-                    ),
-                    child: const Icon(Icons.chat_rounded, color: Colors.white, size: 28),
+                      AnimatedScale(
+                        scale: _h ? 1.1 : 1,
+                        duration: const Duration(milliseconds: 200),
+                        child: Container(
+                          width: 58,
+                          height: 58,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Color(0xFF1FAF55),
+                            boxShadow: [
+                              BoxShadow(color: AppColors.blue, offset: Offset(3, 3)),
+                              BoxShadow(color: Colors.black54, blurRadius: 16),
+                            ],
+                          ),
+                          child: const Icon(Icons.chat_rounded, color: Colors.white, size: 28),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

@@ -541,7 +541,7 @@ class FooterSection extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: CustomPaint(painter: HalftonePainter(color: AppColors.blue, opacity: .12, fromTopLeft: false)),
+            child: RepaintBoundary(child: CustomPaint(painter: HalftonePainter(color: AppColors.blue, opacity: .12, fromTopLeft: false))),
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(context.gutter, 70, context.gutter, mobile ? 100 : 30),

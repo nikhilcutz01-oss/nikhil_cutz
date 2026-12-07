@@ -12,9 +12,6 @@ class AppColors {
   static const blue = Color(0xFF2563FF);
   static const blueDeep = Color(0xFF0B1E5B);
   static const blueGlow = Color(0xFF4F8BFF);
-  // Logo mark only: yellow and black.
-  static const gold = Color(0xFFFFD60A);
-  static const goldDeep = Color(0xFFFFB800);
   static const text = Color(0xFFFFFFFF);
   static const textDim = Color(0xFFA1A1AA);
   static const textMute = Color(0xFF6B7080);

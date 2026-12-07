@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,9 +28,16 @@ class Reveal extends StatefulWidget {
 }
 
 class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: widget.duration);
+  late final AnimationController _c = AnimationController(vsync: this, duration: widget.duration)
+    ..addStatusListener((s) {
+      if (s == AnimationStatus.completed && mounted) setState(() {});
+    });
+  late final Animation<double> _fade = Tween<double>(begin: 0, end: 1).animate(
+    CurvedAnimation(parent: _c, curve: const Interval(0, .625, curve: Curves.easeOut)),
+  );
   ScrollController? _scroll;
   bool _started = false;
+  bool _didInitialCheck = false;
 
   @override
   void didChangeDependencies() {
@@ -43,7 +48,10 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
       _scroll = s;
       _scroll?.addListener(_check);
     }
-    SchedulerBinding.instance.addPostFrameCallback((_) => _check());
+    if (!_didInitialCheck) {
+      _didInitialCheck = true;
+      SchedulerBinding.instance.addPostFrameCallback((_) => _check());
+    }
   }
 
   void _check() {
@@ -70,40 +78,40 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
-    return AnimatedBuilder(
-      animation: _c,
-      child: widget.child,
-      builder: (context, child) {
-        final t = Curves.easeOutCubic.transform(_c.value);
-        final spring = Curves.easeOutBack.transform(_c.value);
-        Matrix4 m = Matrix4.identity();
-        Alignment origin = Alignment.center;
-        switch (widget.style) {
-          case RevealStyle.rise:
-            m = Matrix4.translationValues(0, 48 * (1 - t), 0);
-          case RevealStyle.zoom:
-            final s = .86 + .14 * spring;
-            m = Matrix4.diagonal3Values(s, s, 1);
-          case RevealStyle.slideLeft:
-            m = Matrix4.translationValues(-70 * (1 - t), 0, 0);
-          case RevealStyle.slideRight:
-            m = Matrix4.translationValues(70 * (1 - t), 0, 0);
-          case RevealStyle.swingLeft:
-          case RevealStyle.swingRight:
-            final dir = widget.style == RevealStyle.swingLeft ? -1 : 1;
-            origin = Alignment.topCenter;
-            m = Matrix4.identity()
-              ..setEntry(3, 2, .0012)
-              ..translateByDouble(dir * 90 * (1 - t), -30 * (1 - t), 0, 1)
-              ..rotateZ(dir * .22 * (1 - spring))
-              ..rotateX(-.5 * (1 - t));
-        }
-        return Opacity(
-          opacity: math.min(1, _c.value * 1.6),
-          child: Transform(transform: m, alignment: origin, child: child),
-        );
-      },
+    if (_c.isCompleted || MediaQuery.disableAnimationsOf(context)) return widget.child;
+    return FadeTransition(
+      opacity: _fade,
+      child: AnimatedBuilder(
+        animation: _c,
+        child: widget.child,
+        builder: (context, child) {
+          final t = Curves.easeOutCubic.transform(_c.value);
+          final spring = Curves.easeOutBack.transform(_c.value);
+          Matrix4 m = Matrix4.identity();
+          Alignment origin = Alignment.center;
+          switch (widget.style) {
+            case RevealStyle.rise:
+              m = Matrix4.translationValues(0, 48 * (1 - t), 0);
+            case RevealStyle.zoom:
+              final s = .86 + .14 * spring;
+              m = Matrix4.diagonal3Values(s, s, 1);
+            case RevealStyle.slideLeft:
+              m = Matrix4.translationValues(-70 * (1 - t), 0, 0);
+            case RevealStyle.slideRight:
+              m = Matrix4.translationValues(70 * (1 - t), 0, 0);
+            case RevealStyle.swingLeft:
+            case RevealStyle.swingRight:
+              final dir = widget.style == RevealStyle.swingLeft ? -1 : 1;
+              origin = Alignment.topCenter;
+              m = Matrix4.identity()
+                ..setEntry(3, 2, .0012)
+                ..translateByDouble(dir * 90 * (1 - t), -30 * (1 - t), 0, 1)
+                ..rotateZ(dir * .22 * (1 - spring))
+                ..rotateX(-.5 * (1 - t));
+          }
+          return Transform(transform: m, alignment: origin, child: child);
+        },
+      ),
     );
   }
 }
@@ -122,6 +130,7 @@ class OnScreen extends StatefulWidget {
 class _OnScreenState extends State<OnScreen> {
   ScrollController? _scroll;
   bool _visible = true;
+  bool _didInitialCheck = false;
 
   @override
   void didChangeDependencies() {
@@ -132,7 +141,10 @@ class _OnScreenState extends State<OnScreen> {
       _scroll = s;
       _scroll?.addListener(_check);
     }
-    SchedulerBinding.instance.addPostFrameCallback((_) => _check());
+    if (!_didInitialCheck) {
+      _didInitialCheck = true;
+      SchedulerBinding.instance.addPostFrameCallback((_) => _check());
+    }
   }
 
   void _check() {

@@ -38,7 +38,6 @@ Portfolio videos live in `lib/content/site_content.dart` (`projects`). Each `vid
 
 The current entries are **sample YouTube Shorts by other creators**, used only to demo the layout, and show a "SAMPLE" badge.
 Before launch, replace every link with Nikhil's own Shorts / Reels uploads and set `sample: false`.
-The home hero shows a real-estate reel (`heroRealEstateUrl` in `lib/content/site_content.dart`), also a sample link for now.
 
 ### Phone stack carousel
 
@@ -75,4 +74,4 @@ To receive enquiries by email instead, create a free Formspree / Web3Forms / Get
 
 - Fonts (Anton, Bangers, Manrope) and CanvasKit are bundled, so the site does not depend on Google's CDNs.
 - Respects the "reduce motion" accessibility setting: scroll reveals and web animations switch off.
-- Pricing shows INR for India and a "Get a Custom Quote" path for international clients, as the brief asks.
+- Pricing defaults to Monthly (with Single Reel second) in base INR, includes a currency converter dropdown for international visitors, and offers a "Get a Custom Quote" path.

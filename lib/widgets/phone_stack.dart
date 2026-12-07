@@ -292,13 +292,15 @@ class _StackCardState extends State<_StackCard> {
           else ...[
             poster,
             if (thumb != null)
-              Image.network(
-                thumb,
-                fit: BoxFit.cover,
-                filterQuality: FilterQuality.medium,
-                errorBuilder: (_, _, _) => poster,
-                frameBuilder: (_, child, frame, sync) =>
-                    AnimatedOpacity(opacity: frame == null && !sync ? 0 : 1, duration: const Duration(milliseconds: 400), child: child),
+              RepaintBoundary(
+                child: Image.network(
+                  thumb,
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.medium,
+                  errorBuilder: (_, _, _) => poster,
+                  frameBuilder: (_, child, frame, sync) =>
+                      AnimatedOpacity(opacity: frame == null && !sync ? 0 : 1, duration: const Duration(milliseconds: 400), child: child),
+                ),
               ),
             // Legibility gradient
             const DecoratedBox(
@@ -387,7 +389,7 @@ class _StackCardState extends State<_StackCard> {
               borderRadius: BorderRadius.circular(outerR),
               border: Border.all(color: Color.lerp(AppColors.border, const Color(0xFF3A3F55), m)!, width: lerpDouble(1, 2, m)!),
               boxShadow: [
-                BoxShadow(color: Colors.black.withValues(alpha: .55), blurRadius: lerpDouble(12, 30, m)!, offset: const Offset(0, 18)),
+                BoxShadow(color: Colors.black.withValues(alpha: .55), blurRadius: 24, offset: const Offset(0, 18)),
                 if (m > 0)
                   BoxShadow(
                     color: AppColors.blue.withValues(alpha: m * .9),
@@ -396,7 +398,7 @@ class _StackCardState extends State<_StackCard> {
                 if (m > 0)
                   BoxShadow(
                     color: AppColors.red.withValues(alpha: m * .35),
-                    blurRadius: 36 * m,
+                    blurRadius: 28,
                   ),
               ],
             ),

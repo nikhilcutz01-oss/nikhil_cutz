@@ -293,7 +293,9 @@ class _ComicPanelState extends State<ComicPanel> {
                   child: AnimatedOpacity(
                     duration: const Duration(milliseconds: 300),
                     opacity: _hover ? 1 : .35,
-                    child: CustomPaint(painter: HalftonePainter(color: widget.accent, fromTopLeft: false, opacity: .3, spacing: 11, maxDot: 2.2)),
+                    child: RepaintBoundary(
+                      child: CustomPaint(painter: HalftonePainter(color: widget.accent, fromTopLeft: false, opacity: .3, spacing: 11, maxDot: 2.2)),
+                    ),
                   ),
                 ),
               Padding(padding: widget.padding, child: widget.child),
@@ -317,21 +319,20 @@ class TiltCard extends StatefulWidget {
 }
 
 class _TiltCardState extends State<TiltCard> with SingleTickerProviderStateMixin {
-  Offset _target = Offset.zero; // -1..1
+  final _pointer = ValueNotifier<Offset>(Offset.zero); // -1..1
   late final AnimationController _hover = AnimationController(vsync: this, duration: const Duration(milliseconds: 380));
-  Offset _current = Offset.zero;
+  late final Listenable _anim = Listenable.merge([_hover, _pointer]);
 
   @override
   void dispose() {
     _hover.dispose();
+    _pointer.dispose();
     super.dispose();
   }
 
   void _move(PointerEvent e, Size size) {
-    setState(() {
-      _target = Offset((e.localPosition.dx / size.width) * 2 - 1, (e.localPosition.dy / size.height) * 2 - 1);
-      _current = _target;
-    });
+    final next = Offset((e.localPosition.dx / size.width) * 2 - 1, (e.localPosition.dy / size.height) * 2 - 1);
+    if ((next - _pointer.value).distance > .02) _pointer.value = next;
   }
 
   @override
@@ -343,14 +344,15 @@ class _TiltCardState extends State<TiltCard> with SingleTickerProviderStateMixin
           onEnter: (_) => _hover.forward(),
           onExit: (_) {
             _hover.reverse();
-            setState(() => _target = Offset.zero);
+            _pointer.value = Offset.zero;
           },
           onHover: (e) => _move(e, context.size ?? size),
           child: AnimatedBuilder(
-            animation: _hover,
+            animation: _anim,
+            child: RepaintBoundary(child: widget.child),
             builder: (context, child) {
               final h = Curves.easeOut.transform(_hover.value);
-              final o = Offset.lerp(Offset.zero, _current, h)!;
+              final o = Offset.lerp(Offset.zero, _pointer.value, h)!;
               final m = Matrix4.identity()
                 ..setEntry(3, 2, .0011)
                 ..rotateX(-o.dy * widget.maxTilt)
@@ -385,7 +387,6 @@ class _TiltCardState extends State<TiltCard> with SingleTickerProviderStateMixin
                 ),
               );
             },
-            child: widget.child,
           ),
         );
       },

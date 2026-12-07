@@ -122,9 +122,6 @@ String? thumbnailFor(String url) {
   return id == null ? null : 'https://i.ytimg.com/vi/$id/hqdefault.jpg';
 }
 
-// Real-estate reel shown on the home hero (sample for now; swap in Nikhil's own link).
-const heroRealEstateUrl = 'https://www.youtube.com/shorts/RxRiWnXKXHc';
-
 // SAMPLE videos: public YouTube Shorts by other creators, embedded with
 // YouTube's own player only to demo the layout. Replace every videoUrl with
 // Nikhil's own Shorts / Reels links before launch and set sample: false.
@@ -348,23 +345,63 @@ const expectations = <Feature>[
   Feature('Files ready to post', 'Final videos delivered in the format and aspect ratio you need.', Icons.download_done_rounded),
 ];
 
+class CurrencyOption {
+  const CurrencyOption({required this.code, required this.symbol, required this.label, required this.ratePerInr});
+  final String code;
+  final String symbol;
+  final String label;
+  final double ratePerInr;
+}
+
+/// Base currency is INR; approximate conversion rates for international preview.
+const currencies = <CurrencyOption>[
+  CurrencyOption(code: 'INR', symbol: '₹', label: 'INR (₹) — Base', ratePerInr: 1.0),
+  CurrencyOption(code: 'USD', symbol: '\$', label: 'USD (\$)', ratePerInr: 0.0118),
+  CurrencyOption(code: 'EUR', symbol: '€', label: 'EUR (€)', ratePerInr: 0.0110),
+  CurrencyOption(code: 'GBP', symbol: '£', label: 'GBP (£)', ratePerInr: 0.0093),
+  CurrencyOption(code: 'AED', symbol: 'AED ', label: 'AED (د.إ)', ratePerInr: 0.0433),
+  CurrencyOption(code: 'CAD', symbol: 'C\$', label: 'CAD (C\$)', ratePerInr: 0.0165),
+  CurrencyOption(code: 'AUD', symbol: 'A\$', label: 'AUD (A\$)', ratePerInr: 0.0182),
+  CurrencyOption(code: 'SGD', symbol: 'S\$', label: 'SGD (S\$)', ratePerInr: 0.0158),
+];
+
+String formatConvertedPrice(int amountInr, CurrencyOption currency) {
+  if (currency.code == 'INR') {
+    final s = amountInr.toString();
+    if (s.length <= 3) return '${currency.symbol}$s';
+    final last3 = s.substring(s.length - 3);
+    var rest = s.substring(0, s.length - 3);
+    final groups = <String>[];
+    while (rest.length > 2) {
+      groups.insert(0, rest.substring(rest.length - 2));
+      rest = rest.substring(0, rest.length - 2);
+    }
+    if (rest.isNotEmpty) groups.insert(0, rest);
+    return '${currency.symbol}${groups.join(',')},$last3';
+  }
+  final val = (amountInr * currency.ratePerInr).round().clamp(1, 99999999);
+  final s = val.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+  return '${currency.symbol}$s';
+}
+
 class PriceTier {
-  const PriceTier(this.name, this.price, this.features, {this.highlight = false});
+  const PriceTier(this.name, this.price, this.amountInr, this.features, {this.highlight = false});
   final String name, price;
+  final int amountInr;
   final List<String> features;
   final bool highlight;
 }
 
 const singleReelPricing = <PriceTier>[
-  PriceTier('Basic', '₹499', ['Clean cuts', 'Simple captions', 'Basic transitions', 'Sound effects', 'Up to 60 seconds']),
-  PriceTier('Standard', '₹799', [
+  PriceTier('Basic', '₹499', 499, ['Clean cuts', 'Simple captions', 'Basic transitions', 'Sound effects', 'Up to 60 seconds']),
+  PriceTier('Standard', '₹799', 799, [
     'Smooth transitions',
     'Animated captions & highlighted words',
     'Basic color correction',
     'Sound effects',
     'Up to 60 seconds',
   ], highlight: true),
-  PriceTier('Premium', '₹1,499', [
+  PriceTier('Premium', '₹1,499', 1499, [
     'Advanced cuts, zooms & effects',
     'Motion graphics',
     'High-quality captions',
@@ -375,9 +412,9 @@ const singleReelPricing = <PriceTier>[
 ];
 
 const monthlyPricing = <PriceTier>[
-  PriceTier('Basic', '₹8,999', ['20 reels / month', 'Basic package edits']),
-  PriceTier('Standard', '₹14,999', ['20 reels / month', 'Standard package edits'], highlight: true),
-  PriceTier('Premium', '₹22,000', ['20 reels / month', 'Premium package edits']),
+  PriceTier('Basic', '₹8,999', 8999, ['20 reels / month', 'Basic package edits']),
+  PriceTier('Standard', '₹14,999', 14999, ['20 reels / month', 'Standard package edits'], highlight: true),
+  PriceTier('Premium', '₹22,000', 22000, ['20 reels / month', 'Premium package edits']),
 ];
 
 const faqs = <(String, String)>[

@@ -86,21 +86,16 @@ class _BandState extends State<_Band> with SingleTickerProviderStateMixin {
         ],
       ],
     );
-    return Container(
-      width: MediaQuery.sizeOf(context).width * 1.2,
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(
-        color: widget.color,
-        border: const Border.symmetric(horizontal: BorderSide(color: Colors.black, width: 3)),
-        boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 20)],
-      ),
-      child: ExcludeSemantics(
-        child: RepaintBoundary(
-          child: LayoutBuilder(
-            builder: (context, c) {
-              return _Looper(offset: _offset, child: row);
-            },
-          ),
+    return RepaintBoundary(
+      child: Container(
+        width: MediaQuery.sizeOf(context).width * 1.2,
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: widget.color,
+          border: const Border.symmetric(horizontal: BorderSide(color: Colors.black, width: 3)),
+        ),
+        child: ExcludeSemantics(
+          child: _Looper(offset: _offset, child: row),
         ),
       ),
     );
@@ -131,30 +126,26 @@ class _LooperState extends State<_Looper> {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<double>(
-      valueListenable: widget.offset,
-      builder: (_, o, _) {
-        final x = _w == 0 ? 0.0 : -(o % _w);
-        return OverflowBox(
-          alignment: Alignment.centerLeft,
-          maxWidth: double.infinity,
-          child: Transform.translate(
-            offset: Offset(x, 0),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                KeyedSubtree(
-                  key: _key,
-                  child: RepaintBoundary(child: widget.child),
-                ),
-                RepaintBoundary(child: widget.child),
-                RepaintBoundary(child: widget.child),
-                RepaintBoundary(child: widget.child),
-              ],
-            ),
-          ),
-        );
-      },
+    final strip = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        KeyedSubtree(key: _key, child: widget.child),
+        widget.child,
+        widget.child,
+        widget.child,
+      ],
+    );
+    return OverflowBox(
+      alignment: Alignment.centerLeft,
+      maxWidth: double.infinity,
+      child: AnimatedBuilder(
+        animation: widget.offset,
+        child: RepaintBoundary(child: strip),
+        builder: (_, child) {
+          final x = _w == 0 ? 0.0 : -(widget.offset.value % _w);
+          return Transform.translate(offset: Offset(x, 0), child: child);
+        },
+      ),
     );
   }
 }

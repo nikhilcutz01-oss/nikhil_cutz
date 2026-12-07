@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../content/site_content.dart';
 import '../pages/home_page.dart';
 import '../theme/app_theme.dart';
+import '../widgets/brand_logo.dart';
 import '../widgets/reveal.dart';
 import '../widgets/ui.dart';
 import '../widgets/web_painters.dart';
@@ -124,16 +125,14 @@ class _Portrait extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  CustomPaint(painter: HalftonePainter(color: AppColors.red, opacity: .3)),
+                  RepaintBoundary(child: CustomPaint(painter: HalftonePainter(color: AppColors.red, opacity: .3))),
                   const AnimatedWeb(anchor: Offset(1, 0), opacity: .18, spokes: 10, rings: 6, radiusFactor: .9),
                   Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        ShaderMask(
-                          shaderCallback: (r) => const LinearGradient(colors: [AppColors.gold, AppColors.goldDeep]).createShader(r),
-                          child: Text('NC', style: AppText.display(130)),
-                        ),
+                        const AnimatedBrandEmblem(size: 112),
+                        const SizedBox(height: 16),
                         Text('PHOTO COMING SOON', style: AppText.label(11, color: AppColors.textMute)),
                       ],
                     ),

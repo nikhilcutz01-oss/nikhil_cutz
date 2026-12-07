@@ -360,9 +360,11 @@ class Poster extends StatelessWidget {
               ),
             ),
           ),
-          CustomPaint(painter: HalftonePainter(color: redFirst ? AppColors.red : AppColors.blue, spacing: 12, maxDot: 2.4, opacity: .4)),
-          CustomPaint(
-            painter: WebPainter(progress: 1, sway: seed * .13, anchor: Offset(seed.isEven ? 1 : 0, 0), opacity: .16, spokes: 10, rings: 6, radiusFactor: .8),
+          RepaintBoundary(child: CustomPaint(painter: HalftonePainter(color: redFirst ? AppColors.red : AppColors.blue, spacing: 12, maxDot: 2.4, opacity: .4))),
+          RepaintBoundary(
+            child: CustomPaint(
+              painter: WebPainter(progress: 1, sway: seed * .13, anchor: Offset(seed.isEven ? 1 : 0, 0), opacity: .16, spokes: 10, rings: 6, radiusFactor: .8),
+            ),
           ),
           Center(child: Icon(icon, size: 64, color: Colors.white.withValues(alpha: .12))),
         ],
@@ -381,7 +383,22 @@ class PlayBadge extends StatefulWidget {
 }
 
 class _PlayBadgeState extends State<PlayBadge> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800))..repeat();
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
+  bool _running = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final still = MediaQuery.disableAnimationsOf(context);
+    if (still && _running) {
+      _c.stop();
+      _running = false;
+    } else if (!still && !_running) {
+      _c.repeat();
+      _running = true;
+    }
+  }
+
   @override
   void dispose() {
     _c.dispose();
@@ -391,50 +408,67 @@ class _PlayBadgeState extends State<PlayBadge> with SingleTickerProviderStateMix
   @override
   Widget build(BuildContext context) {
     final s = widget.size;
-    return SizedBox(
-      width: s * 1.8,
-      height: s * 1.8,
-      child: AnimatedBuilder(
-        animation: _c,
-        builder: (_, child) => Stack(
+    return RepaintBoundary(
+      child: SizedBox(
+        width: s * 1.8,
+        height: s * 1.8,
+        child: Stack(
           alignment: Alignment.center,
           children: [
-            for (final off in [0.0, .5])
-              Builder(
-                builder: (_) {
-                  final v = (_c.value + off) % 1;
-                  return Container(
-                    width: s * (1 + v * .8),
-                    height: s * (1 + v * .8),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: (off == 0 ? AppColors.red : AppColors.blue).withValues(alpha: (1 - v) * .7), width: 2),
-                    ),
-                  );
-                },
+            Positioned.fill(
+              child: AnimatedBuilder(
+                animation: _c,
+                builder: (_, _) => CustomPaint(painter: _PulseRingPainter(t: _c.value, size: s)),
               ),
-            child!,
-          ],
-        ),
-        child: AnimatedScale(
-          duration: const Duration(milliseconds: 250),
-          scale: widget.hot ? 1.12 : 1,
-          child: Container(
-            width: s,
-            height: s,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.red,
-              border: Border.all(color: Colors.white, width: 2.5),
-              boxShadow: const [
-                BoxShadow(color: AppColors.blue, offset: Offset(4, 4)),
-                BoxShadow(color: Color(0x99E8202A), blurRadius: 30),
-              ],
             ),
-            child: Icon(Icons.play_arrow_rounded, color: Colors.white, size: s * .6),
-          ),
+            AnimatedScale(
+              duration: const Duration(milliseconds: 250),
+              scale: widget.hot ? 1.12 : 1,
+              child: Container(
+                width: s,
+                height: s,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.red,
+                  border: Border.all(color: Colors.white, width: 2.5),
+                  boxShadow: const [
+                    BoxShadow(color: AppColors.blue, offset: Offset(4, 4)),
+                    BoxShadow(color: Color(0x99E8202A), blurRadius: 24),
+                  ],
+                ),
+                child: Icon(Icons.play_arrow_rounded, color: Colors.white, size: s * .6),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+class _PulseRingPainter extends CustomPainter {
+  _PulseRingPainter({required this.t, required this.size});
+  final double t;
+  final double size;
+
+  @override
+  void paint(Canvas canvas, Size canvasSize) {
+    final c = canvasSize.center(Offset.zero);
+    for (final off in const [0.0, .5]) {
+      final v = (t + off) % 1;
+      final r = size * (1 + v * .8) * .5;
+      final color = off == 0 ? AppColors.red : AppColors.blue;
+      canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = color.withValues(alpha: (1 - v) * .7),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PulseRingPainter old) => old.t != t || old.size != size;
 }

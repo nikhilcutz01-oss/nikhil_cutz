@@ -6,7 +6,6 @@ import '../content/site_content.dart';
 import '../pages/home_page.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui.dart';
-import '../widgets/video.dart';
 import '../widgets/web_painters.dart';
 
 class HeroSection extends StatefulWidget {
@@ -46,15 +45,18 @@ class _HeroSectionState extends State<HeroSection> with TickerProviderStateMixin
     final size = MediaQuery.sizeOf(context);
     final mobile = context.isMobile;
     final wide = context.w >= 1080;
-    final h = math.max(size.height, mobile ? 720.0 : 760.0);
+    final h = math.max(size.height, mobile ? 640.0 : 740.0);
 
     return MouseRegion(
-      onHover: (e) => _pointer.value = Offset(e.position.dx / size.width - .5, e.position.dy / size.height - .5),
-      child: SizedBox(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: wide ? h : 0),
-          child: Stack(
-            children: [
+      onHover: (e) {
+        final next = Offset(e.position.dx / size.width - .5, e.position.dy / size.height - .5);
+        if ((next - _pointer.value).distance > .008) _pointer.value = next;
+      },
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: wide ? h : 0),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
               // Background glows
               Positioned.fill(
                 child: DecoratedBox(
@@ -103,7 +105,7 @@ class _HeroSectionState extends State<HeroSection> with TickerProviderStateMixin
                 bottom: 0,
                 width: 380,
                 height: 300,
-                child: CustomPaint(painter: HalftonePainter(color: AppColors.blue, fromTopLeft: false, opacity: .28)),
+                child: RepaintBoundary(child: CustomPaint(painter: HalftonePainter(color: AppColors.blue, fromTopLeft: false, opacity: .28))),
               ),
               // Skyline silhouette
               Positioned(
@@ -121,43 +123,19 @@ class _HeroSectionState extends State<HeroSection> with TickerProviderStateMixin
               ),
               // Content
               Padding(
-                padding: EdgeInsets.fromLTRB(context.gutter, mobile ? 110 : 140, context.gutter, mobile ? 120 : 90),
+                padding: EdgeInsets.fromLTRB(context.gutter, mobile ? 110 : 136, context.gutter, mobile ? 84 : 96),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 1240),
-                    child: AnimatedBuilder(
-                      animation: _enter,
-                      builder: (context, _) => wide
-                          ? Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Expanded(flex: 6, child: _copy(context)),
-                                const SizedBox(width: 40),
-                                Expanded(
-                                  flex: 4,
-                                  child: Center(
-                                    // Scale the hanging phone down to fit short, wide screens.
-                                    child: SizedBox(
-                                      height: h - 260,
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: SizedBox(width: 300, child: _hangingReel(context)),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            )
-                          : Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _copy(context),
-                                const SizedBox(height: 50),
-                                Center(
-                                  child: SizedBox(width: mobile ? 260 : 300, child: _hangingReel(context)),
-                                ),
-                              ],
-                            ),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 860),
+                        child: AnimatedBuilder(
+                          animation: _enter,
+                          builder: (context, _) => _copy(context),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -165,8 +143,7 @@ class _HeroSectionState extends State<HeroSection> with TickerProviderStateMixin
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _fade(double from, double to, Widget child, {double dy = 30, double dx = 0}) {
@@ -226,40 +203,14 @@ class _HeroSectionState extends State<HeroSection> with TickerProviderStateMixin
             ),
           ),
         ),
-        const SizedBox(height: 18),
-        _fade(
-          .3,
-          .55,
-          Transform.rotate(
-            angle: -.02,
-            alignment: Alignment.centerLeft,
-            child: Container(
-              padding: EdgeInsets.fromLTRB(14, mobile ? 7 : 9, 16, mobile ? 5 : 7),
-              decoration: BoxDecoration(
-                color: AppColors.red,
-                border: Border.all(color: Colors.black, width: 2),
-                boxShadow: const [BoxShadow(color: AppColors.blue, offset: Offset(5, 5))],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.home_work_rounded, color: Colors.white, size: mobile ? 20 : 26),
-                  const SizedBox(width: 10),
-                  Flexible(child: Text('REAL-ESTATE VIDEO EDITING', style: AppText.comic(mobile ? 17 : 26))),
-                ],
-              ),
-            ),
-          ),
-          dy: 16,
-        ),
-        const SizedBox(height: 18),
-        _TaglineWords(t: _seg(.35, .75, Curves.linear), size: mobile ? 26 : 36),
+        const SizedBox(height: 22),
+        _TaglineWords(t: _seg(.35, .75, Curves.linear), size: mobile ? 26 : 38),
         const SizedBox(height: 20),
         _fade(
           .5,
           .8,
           ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 580),
+            constraints: const BoxConstraints(maxWidth: 640),
             child: Text(HeroCopy.body, style: AppText.body(mobile ? 15.5 : 18)),
           ),
         ),
@@ -306,147 +257,6 @@ class _HeroSectionState extends State<HeroSection> with TickerProviderStateMixin
           ),
         ),
       ],
-    );
-  }
-
-  /// A phone-shaped reel card hanging on a web strand. It drops in and swings to rest.
-  Widget _hangingReel(BuildContext context) {
-    final drop = _seg(.25, .55, Curves.easeOutCubic);
-    final tSwing = ((_enter.value - .4) * 2600 / 1000).clamp(0.0, 10.0);
-    final swing = _enter.value < .4 ? .35 : .35 * math.exp(-1.6 * tSwing) * math.cos(5.2 * tSwing);
-    final strand = context.isMobile ? 60.0 : 130.0;
-    return Opacity(
-      opacity: math.min(1, drop * 2),
-      child: Transform.translate(
-        offset: Offset(0, -260 * (1 - drop)),
-        child: Transform.rotate(
-          angle: swing,
-          alignment: Alignment.topCenter,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 1.6,
-                height: strand,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: .7)],
-                  ),
-                ),
-              ),
-              Container(
-                width: 10,
-                height: 10,
-                decoration: const BoxDecoration(color: AppColors.red, shape: BoxShape.circle),
-              ),
-              const SizedBox(height: 2),
-              const _ReelPhone(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ReelPhone extends StatefulWidget {
-  const _ReelPhone();
-  @override
-  State<_ReelPhone> createState() => _ReelPhoneState();
-}
-
-class _ReelPhoneState extends State<_ReelPhone> {
-  bool _hover = false;
-  @override
-  Widget build(BuildContext context) {
-    final thumb = thumbnailFor(heroRealEstateUrl);
-    const poster = Poster(icon: Icons.home_work_rounded, seed: 0);
-    return Semantics(
-      button: true,
-      label: 'Play real-estate video editing sample',
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          onTap: () => openVideo(context, url: heroRealEstateUrl, title: 'Real-Estate Video Editing'),
-          child: TiltCard(
-            borderRadius: 34,
-            child: AspectRatio(
-              aspectRatio: 9 / 17,
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(34),
-                  border: Border.all(color: Colors.white.withValues(alpha: .85), width: 3),
-                  boxShadow: [
-                    const BoxShadow(color: AppColors.blue, offset: Offset(10, 10)),
-                    BoxShadow(color: AppColors.red.withValues(alpha: .45), blurRadius: 40, spreadRadius: 2),
-                  ],
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    poster,
-                    if (thumb != null) Image.network(thumb, fit: BoxFit.cover, errorBuilder: (_, _, _) => poster),
-                    const DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Colors.transparent, Color(0xCC000000)],
-                          stops: [.5, 1],
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      top: 14,
-                      left: 0,
-                      right: 0,
-                      child: Center(
-                        child: Container(
-                          width: 70,
-                          height: 6,
-                          decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(4)),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      top: 30,
-                      right: 14,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: Colors.black54,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Colors.white24),
-                        ),
-                        child: Text('SAMPLE', style: AppText.label(9)),
-                      ),
-                    ),
-                    Center(child: PlayBadge(size: 58, hot: _hover)),
-                    Positioned(
-                      left: 18,
-                      right: 18,
-                      bottom: 20,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('REAL ESTATE', style: AppText.comic(28)),
-                          const SizedBox(height: 2),
-                          Text('Listing reels & walkthrough edits', style: AppText.body(12.5, color: Colors.white70, height: 1.3)),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
