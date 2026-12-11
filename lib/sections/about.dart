@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../content/site_content.dart';
 import '../pages/home_page.dart';
 import '../theme/app_theme.dart';
-import '../widgets/brand_logo.dart';
 import '../widgets/reveal.dart';
 import '../widgets/ui.dart';
 import '../widgets/web_painters.dart';
@@ -87,7 +86,7 @@ class AboutSection extends StatelessWidget {
   }
 }
 
-/// Portrait placeholder. Swap the inner content for Image.asset('assets/images/nikhil.jpg').
+/// Nikhil's portrait inside a tilted comic-panel frame.
 class _Portrait extends StatelessWidget {
   const _Portrait();
   @override
@@ -125,16 +124,20 @@ class _Portrait extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  RepaintBoundary(child: CustomPaint(painter: HalftonePainter(color: AppColors.red, opacity: .3))),
-                  const AnimatedWeb(anchor: Offset(1, 0), opacity: .18, spokes: 10, rings: 6, radiusFactor: .9),
-                  Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const AnimatedBrandEmblem(size: 112),
-                        const SizedBox(height: 16),
-                        Text('PHOTO COMING SOON', style: AppText.label(11, color: AppColors.textMute)),
-                      ],
+                  Image.asset(
+                    'assets/images/nikhil.jpg',
+                    fit: BoxFit.cover,
+                    alignment: const Alignment(0, -.25),
+                    errorBuilder: (_, _, _) => RepaintBoundary(child: CustomPaint(painter: HalftonePainter(color: AppColors.red, opacity: .3))),
+                  ),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x2206070C), Colors.transparent, Color(0xCC06070C)],
+                        stops: [0, .55, 1],
+                      ),
                     ),
                   ),
                   Positioned(
@@ -143,7 +146,7 @@ class _Portrait extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: .7),
+                        color: Colors.black.withValues(alpha: .78),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Colors.white12),
                       ),

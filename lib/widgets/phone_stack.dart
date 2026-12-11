@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../content/site_content.dart';
 import '../theme/app_theme.dart';
-import 'embed.dart';
 import 'video.dart';
 
 /// A stack of vertical video cards. The card in the middle morphs into a phone
@@ -30,7 +29,6 @@ class _PhoneStackCarouselState extends State<PhoneStackCarousel> with SingleTick
   final _focus = FocusNode(debugLabel: 'phone stack');
   Timer? _auto;
   int _index = 0;
-  bool _playing = false;
   bool _touched = false; // stop auto-advance once the visitor takes over
   bool _hovering = false;
   double _spacing = 200;
@@ -42,7 +40,7 @@ class _PhoneStackCarouselState extends State<PhoneStackCarousel> with SingleTick
     super.initState();
     _pos.addListener(_onMove);
     _auto = Timer.periodic(widget.autoAdvance, (_) {
-      if (_touched || _playing || _hovering || !mounted || _n < 2) return;
+      if (_touched || _hovering || !mounted || _n < 2) return;
       _goTo(_index + 1 >= _n ? 0 : _index + 1);
     });
   }
@@ -55,7 +53,6 @@ class _PhoneStackCarouselState extends State<PhoneStackCarousel> with SingleTick
     if (!listEquals(old.items, widget.items)) {
       _pos.value = 0;
       _index = 0;
-      _playing = false;
     }
   }
 
@@ -71,7 +68,6 @@ class _PhoneStackCarouselState extends State<PhoneStackCarousel> with SingleTick
     final i = _pos.value.round().clamp(0, math.max(0, _n - 1)).toInt();
     if (i != _index) {
       _index = i;
-      _playing = false;
       widget.onChanged?.call(i);
     }
     setState(() {});
@@ -80,7 +76,6 @@ class _PhoneStackCarouselState extends State<PhoneStackCarousel> with SingleTick
   void _goTo(int i) {
     if (_n == 0) return;
     final target = i.clamp(0, _n - 1).toDouble();
-    _playing = false;
     _pos.animateTo(target, duration: const Duration(milliseconds: 700), curve: Curves.easeOutCubic);
   }
 
@@ -97,17 +92,12 @@ class _PhoneStackCarouselState extends State<PhoneStackCarousel> with SingleTick
       return;
     }
     final p = widget.items[i];
-    if (youTubeId(p.videoUrl) != null) {
-      setState(() => _playing = true);
-    } else {
-      openVideo(context, url: p.videoUrl, title: p.title);
-    }
+    openVideo(context, url: p.videoUrl, title: p.title);
   }
 
   void _dragStart(DragStartDetails _) {
     _touched = true;
     _pos.stop();
-    if (_playing) setState(() => _playing = false);
   }
 
   void _dragUpdate(DragUpdateDetails d) {
@@ -166,25 +156,21 @@ class _PhoneStackCarouselState extends State<PhoneStackCarousel> with SingleTick
           final ch = phoneH * scale;
           final morph = Curves.easeOut.transform((1 - ad).clamp(0.0, 1.0));
           final opacity = (3.0 - ad).clamp(0.0, 1.0);
-          final live = _playing && i == _index && ad < .02;
+          if (opacity <= 0) continue;
+          final card = Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, .0012)
+              ..rotateY(-d.clamp(-1.0, 1.0) * .22),
+            child: _StackCard(project: widget.items[i], seed: i, morph: morph, dim: math.min(ad, 1.2) * .55, onTap: () => _activate(i)),
+          );
           cards.add(
             Positioned(
               left: x - cw / 2,
               top: (areaH - ch) / 2,
               width: cw,
               height: ch,
-              child: Opacity(
-                opacity: opacity,
-                child: Transform(
-                  alignment: Alignment.center,
-                  transform: live
-                      ? Matrix4.identity()
-                      : (Matrix4.identity()
-                          ..setEntry(3, 2, .0012)
-                          ..rotateY(-d.clamp(-1.0, 1.0) * .22)),
-                  child: _StackCard(project: widget.items[i], seed: i, morph: morph, dim: math.min(ad, 1.2) * .55, live: live, onTap: () => _activate(i)),
-                ),
-              ),
+              child: opacity >= .99 ? card : Opacity(opacity: opacity, child: card),
             ),
           );
         }
@@ -256,12 +242,11 @@ class _PhoneStackCarouselState extends State<PhoneStackCarousel> with SingleTick
 }
 
 class _StackCard extends StatefulWidget {
-  const _StackCard({required this.project, required this.seed, required this.morph, required this.dim, required this.live, required this.onTap});
+  const _StackCard({required this.project, required this.seed, required this.morph, required this.dim, required this.onTap});
   final Project project;
   final int seed;
   final double morph; // 0 = flat card, 1 = full phone
   final double dim;
-  final bool live;
   final VoidCallback onTap;
 
   @override
@@ -278,8 +263,8 @@ class _StackCardState extends State<_StackCard> {
     final bezel = lerpDouble(0, 9, m)!;
     final outerR = lerpDouble(18, 42, m)!;
     final innerR = math.max(8.0, outerR - bezel);
+    final localThumb = localThumbnailFor(p.videoUrl);
     final thumb = thumbnailFor(p.videoUrl);
-    final id = youTubeId(p.videoUrl);
     final poster = Poster(icon: Icons.movie_rounded, seed: widget.seed);
 
     final screen = ClipRRect(
@@ -287,88 +272,94 @@ class _StackCardState extends State<_StackCard> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (widget.live && id != null)
-            youTubePlayer(id)
-          else ...[
-            poster,
-            if (thumb != null)
-              RepaintBoundary(
-                child: Image.network(
-                  thumb,
-                  fit: BoxFit.cover,
-                  filterQuality: FilterQuality.medium,
-                  errorBuilder: (_, _, _) => poster,
-                  frameBuilder: (_, child, frame, sync) =>
-                      AnimatedOpacity(opacity: frame == null && !sync ? 0 : 1, duration: const Duration(milliseconds: 400), child: child),
-                ),
+          poster,
+          if (localThumb != null)
+            RepaintBoundary(
+              child: Image.asset(
+                localThumb,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.medium,
+                errorBuilder: (_, _, _) => poster,
               ),
-            // Legibility gradient
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x66000000), Colors.transparent, Color(0xE6000000)],
-                  stops: [0, .35, 1],
-                ),
+            )
+          else if (thumb != null)
+            RepaintBoundary(
+              child: Image.network(
+                thumb,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.medium,
+                errorBuilder: (_, _, _) => poster,
+                frameBuilder: (_, child, frame, sync) =>
+                    AnimatedOpacity(opacity: frame == null && !sync ? 0 : 1, duration: const Duration(milliseconds: 400), child: child),
               ),
             ),
-            // Side cards are dimmed
+          // Subtle bottom/top legibility gradient while keeping the video frame vivid
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x44000000), Colors.transparent, Colors.transparent, Color(0xD9000000)],
+                stops: [0, .25, .62, 1],
+              ),
+            ),
+          ),
+          // Side cards are dimmed
+          if (widget.dim > .01)
             IgnorePointer(
               child: ColoredBox(color: Colors.black.withValues(alpha: widget.dim)),
             ),
-            if (m > .6)
-              Opacity(
-                opacity: ((m - .6) / .4).clamp(0.0, 1.0),
-                child: Stack(
-                  children: [
-                    Center(child: PlayBadge(size: 56, hot: _h)),
-                    Positioned(
-                      left: 16,
-                      right: 16,
-                      bottom: 18,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Transform.rotate(
-                            angle: -.04,
-                            child: Container(
-                              padding: const EdgeInsets.fromLTRB(8, 4, 8, 2),
-                              decoration: BoxDecoration(
-                                color: AppColors.red,
-                                border: Border.all(color: Colors.black, width: 2),
-                                boxShadow: const [BoxShadow(color: AppColors.blue, offset: Offset(3, 3))],
-                              ),
-                              child: Text(p.category.toUpperCase(), style: AppText.comic(13)),
+          if (m > .6)
+            Opacity(
+              opacity: ((m - .6) / .4).clamp(0.0, 1.0),
+              child: Stack(
+                children: [
+                  Center(child: PlayBadge(size: 56, hot: _h)),
+                  Positioned(
+                    left: 16,
+                    right: 16,
+                    bottom: 18,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Transform.rotate(
+                          angle: -.04,
+                          child: Container(
+                            padding: const EdgeInsets.fromLTRB(8, 4, 8, 2),
+                            decoration: BoxDecoration(
+                              color: AppColors.red,
+                              border: Border.all(color: Colors.black, width: 2),
+                              boxShadow: const [BoxShadow(color: AppColors.blue, offset: Offset(3, 3))],
                             ),
+                            child: Text(p.category.toUpperCase(), style: AppText.comic(13)),
                           ),
-                          const SizedBox(height: 10),
-                          Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.display(20)),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.display(20)),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-            if (p.sample && m > .6)
-              Positioned(
-                top: 34,
-                right: 12,
-                child: Tooltip(
-                  message: 'Sample video for layout preview',
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: Colors.black54,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.white24),
-                    ),
-                    child: Text('SAMPLE', style: AppText.label(9)),
                   ),
+                ],
+              ),
+            ),
+          if (p.sample && m > .6)
+            Positioned(
+              top: 34,
+              right: 12,
+              child: Tooltip(
+                message: 'Sample video for layout preview',
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: Colors.black54,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.white24),
+                  ),
+                  child: Text('SAMPLE', style: AppText.label(9)),
                 ),
               ),
-          ],
+            ),
         ],
       ),
     );
@@ -381,7 +372,7 @@ class _StackCardState extends State<_StackCard> {
         onEnter: (_) => setState(() => _h = true),
         onExit: (_) => setState(() => _h = false),
         child: GestureDetector(
-          onTap: widget.live ? null : widget.onTap,
+          onTap: widget.onTap,
           child: Container(
             padding: EdgeInsets.all(bezel),
             decoration: BoxDecoration(

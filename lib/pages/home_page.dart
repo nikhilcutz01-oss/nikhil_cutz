@@ -12,7 +12,7 @@ import '../sections/pricing.dart';
 import '../sections/process.dart';
 import '../sections/services.dart';
 import '../theme/app_theme.dart';
-import '../widgets/brand_logo.dart';
+import '../widgets/reel_logo.dart';
 import '../widgets/reveal.dart';
 import '../widgets/ui.dart';
 
@@ -71,7 +71,11 @@ class _HomePageState extends State<HomePage> {
     for (final s in Sec.values) {
       final box = _keys[s]!.currentContext?.findRenderObject() as RenderBox?;
       if (box == null || !box.attached) continue;
-      if (box.localToGlobal(Offset.zero).dy <= probe) current = s;
+      if (box.localToGlobal(Offset.zero).dy <= probe) {
+        current = s;
+      } else {
+        break;
+      }
     }
     _active.value = current;
   }
@@ -110,7 +114,7 @@ class _HomePageState extends State<HomePage> {
                   child: Column(
                     children: [
                       _anchor(Sec.home, HeroSection(start: widget.introDone)),
-                      const OnScreen(child: ServiceMarquee()),
+                      const RepaintBoundary(child: OnScreen(child: ServiceMarquee())),
                       _anchor(Sec.work, const Column(children: [PortfolioSection(), CaseStudiesSection()])),
                       const SlashDivider(from: AppColors.bg, to: AppColors.bgAlt),
                       _anchor(Sec.services, const ServicesSection()),
@@ -122,7 +126,7 @@ class _HomePageState extends State<HomePage> {
                       _anchor(Sec.pricing, const PricingSection()),
                       _anchor(Sec.faq, const FaqSection()),
                       _anchor(Sec.contact, const ContactSection()),
-                      const OnScreen(child: FooterSection()),
+                      const RepaintBoundary(child: OnScreen(child: FooterSection())),
                     ],
                   ),
                 ),
@@ -354,18 +358,7 @@ class _LogoState extends State<_Logo> {
         child: Semantics(
           label: 'Nikhil Cutz home',
           button: true,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedBrandEmblem(size: 38, hovered: _h),
-              const SizedBox(width: 11),
-              Text('NIKHIL', style: AppText.display(22)),
-              ShaderMask(
-                shaderCallback: (r) => const LinearGradient(colors: [AppColors.red, AppColors.blueGlow]).createShader(r),
-                child: Text(' CUTZ', style: AppText.display(22)),
-              ),
-            ],
-          ),
+          child: AnimatedReelLogo(size: 42, hovered: _h),
         ),
       ),
     );

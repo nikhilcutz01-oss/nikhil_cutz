@@ -97,11 +97,17 @@ class Project {
   final String style;
   final String software;
 
-  /// A YouTube / YouTube Shorts link, or an MP4 (e.g. 'videos/my-edit.mp4').
+  /// A Google Drive link, YouTube link, or an MP4 (e.g. 'videos/my-edit.mp4').
   final String videoUrl;
 
-  /// Shows a small "Sample" badge. Set to false (or remove) for Nikhil's real work.
+  /// Shows a small "Sample" badge. Set to false for Nikhil's real work.
   final bool sample;
+}
+
+/// Extracts the file id from any Google Drive share link.
+String? driveId(String url) {
+  final m = RegExp(r'drive\.google\.com/(?:file/d/|open\?id=)([\w-]+)').firstMatch(url);
+  return m?.group(1);
 }
 
 /// Extracts the video id from any YouTube or YouTube Shorts link.
@@ -110,134 +116,120 @@ String? youTubeId(String url) {
   return m?.group(1);
 }
 
-/// Thumbnail for a project (YouTube still frame), or null for MP4 files.
-String? thumbnailFor(String url) {
-  final id = youTubeId(url);
-  return id == null ? null : 'https://i.ytimg.com/vi/$id/hqdefault.jpg';
+/// Whether [url] should play inside an embedded iframe (Google Drive or YouTube).
+bool isEmbeddableVideo(String url) => driveId(url) != null || youTubeId(url) != null;
+
+/// Drive file IDs whose thumbnails are bundled locally under assets/thumbs/ to avoid Web CORS blocks.
+const _bundledDriveThumbs = <String>{
+  '1a5G_CB-kVhzCI1UNX4YfFZxtpsCNwVyX',
+  '1B9gaXiJANJb7NONGiAPcnKU4hty4isuX',
+  '1J4ZsWPzfjpSg5WAHj6YXeAwg0prs9fxq',
+  '1zbNtauGtosF2-LI0dVHeTcjphOyGnndc',
+  '1R1X2a2anpQCRYJysOje3uIr53utpEbGA',
+  '1Wbqmx7KV4Prn2mVmd4IFiTNOLh-s-uOD',
+  '1wrcs2ruv3_qMD4G381zO4ltQgqj_gh4X',
+  '16fXbRvCVuxOsMD5gA9LJoZse2zLmXtuq',
+  '1ylQ6-uGtBrMSbceo0SyCN7E-NZFLNfDe',
+  '1r_KPh0eDYwXNfA1fKrOI-AYKgZqs7MDV',
+};
+
+/// Local bundled asset thumbnail path for a Drive project, or null if not bundled.
+String? localThumbnailFor(String url) {
+  final dId = driveId(url);
+  if (dId != null && _bundledDriveThumbs.contains(dId)) return 'assets/thumbs/$dId.jpg';
+  return null;
 }
 
-// SAMPLE videos: public YouTube Shorts by other creators, embedded with
-// YouTube's own player only to demo the layout. Replace every videoUrl with
-// Nikhil's own Shorts / Reels links before launch and set sample: false.
-const portfolioCategories = ['All', 'Talking-Head', 'Podcast', 'UGC / Product Ads', 'Business Reels', 'YouTube / Long-Form', 'Motion Graphics'];
+/// Remote thumbnail URL for a project (Google Drive or YouTube), or null for MP4 files.
+String? thumbnailFor(String url) {
+  final dId = driveId(url);
+  if (dId != null) return 'https://drive.google.com/thumbnail?id=$dId&sz=w800';
+  final ytId = youTubeId(url);
+  return ytId == null ? null : 'https://i.ytimg.com/vi/$ytId/hqdefault.jpg';
+}
+
+const portfolioCategories = ['All', 'Real Estate', 'Talking-Head', 'UGC / Product Ads', 'Podcast', 'Business Reels', 'Raw & Final'];
 
 const projects = <Project>[
   Project(
-    title: 'Talking-Head Before & After',
+    title: 'Real Estate Property Reel I',
+    category: 'Real Estate',
+    description: 'Property showcase reel with smooth walkthrough cuts, text callouts, music sync and contact CTA.',
+    style: 'Walkthrough · Callouts',
+    software: 'Premiere Pro',
+    videoUrl: 'https://drive.google.com/file/d/1a5G_CB-kVhzCI1UNX4YfFZxtpsCNwVyX/view?usp=drive_link',
+  ),
+  Project(
+    title: 'Real Estate Property Reel II',
+    category: 'Real Estate',
+    description: 'Dynamic property listing edit paced to beat drops with clean transitions and feature highlights.',
+    style: 'Pacing · Text highlights',
+    software: 'Premiere Pro · After Effects',
+    videoUrl: 'https://drive.google.com/file/d/1B9gaXiJANJb7NONGiAPcnKU4hty4isuX/view?usp=drive_link',
+  ),
+  Project(
+    title: 'Talking-Head Retention Edit I',
     category: 'Talking-Head',
     description: 'Punchy talking-head reel with a strong first-second hook, jump cuts, zooms and highlighted captions.',
     style: 'Fast cuts · Animated captions',
     software: 'Premiere Pro',
-    videoUrl: 'https://www.youtube.com/shorts/bpfVNtjfuak',
-    sample: true,
+    videoUrl: 'https://drive.google.com/file/d/1J4ZsWPzfjpSg5WAHj6YXeAwg0prs9fxq/view?usp=drive_link',
   ),
   Project(
-    title: 'Short-Form Reel Breakdown',
+    title: 'Talking-Head Retention Edit II',
     category: 'Talking-Head',
-    description: 'Raw talking-head footage turned into a retention-focused reel with B-roll, SFX and kinetic captions.',
+    description: 'Story-driven talking-head footage elevated with B-roll, sound effects and kinetic captions.',
     style: 'Hook-first · B-roll',
     software: 'Premiere Pro · After Effects',
-    videoUrl: 'https://www.youtube.com/shorts/vr6Bpw7jNs4',
-    sample: true,
+    videoUrl: 'https://drive.google.com/file/d/1zbNtauGtosF2-LI0dVHeTcjphOyGnndc/view?usp=drive_link',
   ),
   Project(
-    title: 'Podcast to Shorts',
-    category: 'Podcast',
-    description: 'Edited a long-form podcast into an engaging short-form video with dynamic captions, clean cuts, relevant B-rolls and sound design.',
-    style: 'Multi-cam · Subtitles',
-    software: 'CapCut',
-    videoUrl: 'https://www.youtube.com/shorts/OwuTc_mzyo8',
-    sample: true,
-  ),
-  Project(
-    title: 'Podcast Clip Polish',
-    category: 'Podcast',
-    description: 'Speaker-focused podcast clip with audio cleanup, punch-in zooms and animated subtitles.',
-    style: 'Speaker cuts · Audio cleanup',
-    software: 'CapCut',
-    videoUrl: 'https://www.youtube.com/shorts/b5wlE9YvhlE',
-    sample: true,
-  ),
-  Project(
-    title: 'Product Ad Timeline',
+    title: 'UGC Product Ad I',
     category: 'UGC / Product Ads',
-    description: 'Hook-first product ad with quick cuts, benefit captions and a clear call to action.',
+    description: 'Hook-first UGC product ad with quick cuts, benefit captions and a clear call to action.',
     style: 'Hook-focused · CTA',
-    software: 'CapCut',
-    videoUrl: 'https://www.youtube.com/shorts/QNikDPdZxgU',
-    sample: true,
+    software: 'Premiere Pro · CapCut',
+    videoUrl: 'https://drive.google.com/file/d/1R1X2a2anpQCRYJysOje3uIr53utpEbGA/view?usp=drive_link',
   ),
   Project(
-    title: 'Cinematic Product Shots',
+    title: 'UGC Product Ad II',
     category: 'UGC / Product Ads',
-    description: 'Product close-ups cut to music with speed ramps, smooth transitions and clean color.',
+    description: 'Scroll-stopping creator product ad paced with speed ramps, SFX and clean color grading.',
     style: 'Speed ramps · Music sync',
-    software: 'CapCut',
-    videoUrl: 'https://www.youtube.com/shorts/gXzc-zo_UsA',
-    sample: true,
+    software: 'CapCut · Premiere Pro',
+    videoUrl: 'https://drive.google.com/file/d/1Wbqmx7KV4Prn2mVmd4IFiTNOLh-s-uOD/view?usp=drive_link',
   ),
   Project(
-    title: 'Cafe Promo Reel',
+    title: 'Podcast to Short Clip',
+    category: 'Podcast',
+    description: 'Long-form podcast turned into an engaging vertical clip with dynamic captions, speaker cuts and audio polish.',
+    style: 'Speaker cuts · Subtitles',
+    software: 'Premiere Pro',
+    videoUrl: 'https://drive.google.com/file/d/1wrcs2ruv3_qMD4G381zO4ltQgqj_gh4X/view?usp=drive_link',
+  ),
+  Project(
+    title: 'Business Promo Reel',
     category: 'Business Reels',
-    description: 'Business promo reel with music-synced cuts, smooth transitions and warm color correction.',
+    description: 'Brand & business promotional reel with music-synced cuts, smooth transitions and warm color correction.',
     style: 'Music sync · Color',
     software: 'Premiere Pro · DaVinci Resolve',
-    videoUrl: 'https://www.youtube.com/shorts/U7yvRZGFMzE',
-    sample: true,
+    videoUrl: 'https://drive.google.com/file/d/16fXbRvCVuxOsMD5gA9LJoZse2zLmXtuq/view?usp=drive_link',
   ),
   Project(
-    title: 'Real Estate Listing Reel',
-    category: 'Business Reels',
-    description: 'Property showcase reel with smooth walkthrough cuts, text callouts and a contact CTA.',
-    style: 'Walkthrough · Callouts',
-    software: 'Premiere Pro',
-    videoUrl: 'https://www.youtube.com/shorts/RxRiWnXKXHc',
-    sample: true,
-  ),
-  Project(
-    title: 'Long-Form to Shorts',
-    category: 'YouTube / Long-Form',
-    description: 'Repurposed a long-form YouTube video into a vertical short with reframing, captions and pacing fixes.',
-    style: 'Reframing · Pacing',
+    title: 'Raw to Final Edit Breakdown I',
+    category: 'Raw & Final',
+    description: 'Before-and-after transformation showing raw footage shaped with pacing, color, SFX and kinetic captions.',
+    style: 'Before & after · SFX',
     software: 'Premiere Pro · After Effects',
-    videoUrl: 'https://www.youtube.com/shorts/MoVlt-ptxIk',
-    sample: true,
+    videoUrl: 'https://drive.google.com/file/d/1ylQ6-uGtBrMSbceo0SyCN7E-NZFLNfDe/view?usp=drive_link',
   ),
   Project(
-    title: 'YouTube Edit Workflow',
-    category: 'YouTube / Long-Form',
-    description: 'YouTube edit with chapter-style structure, screen zooms, B-roll and clean audio.',
-    style: 'Structure · Retention',
-    software: 'Premiere Pro',
-    videoUrl: 'https://www.youtube.com/shorts/sicsAh4MCwg',
-    sample: true,
-  ),
-  Project(
-    title: '3D Text Reel',
-    category: 'Motion Graphics',
-    description: 'Reel with tracked 3D text, light sweeps and sound design.',
-    style: '3D text · Tracking',
-    software: 'After Effects',
-    videoUrl: 'https://www.youtube.com/shorts/dAiWKkDldWI',
-    sample: true,
-  ),
-  Project(
-    title: 'Freeze Cutout Transition',
-    category: 'Motion Graphics',
-    description: 'Freeze-frame cutout transition with masking, outline stroke and impact SFX.',
-    style: 'Masking · Transitions',
-    software: 'CapCut',
-    videoUrl: 'https://www.youtube.com/shorts/MKKfO4Uu4dY',
-    sample: true,
-  ),
-  Project(
-    title: 'SFX & Transitions Breakdown',
-    category: 'Motion Graphics',
-    description: 'Before-and-after breakdown showing layered sound effects, transitions and motion text.',
-    style: 'SFX · Motion text',
-    software: 'Premiere Pro',
-    videoUrl: 'https://www.youtube.com/shorts/NNSqY1vXvw4',
-    sample: true,
+    title: 'Raw to Final Edit Breakdown II',
+    category: 'Raw & Final',
+    description: 'Raw camera clips turned into a high-retention final cut with motion graphics and seamless transitions.',
+    style: 'Motion graphics · Pacing',
+    software: 'Premiere Pro · After Effects',
+    videoUrl: 'https://drive.google.com/file/d/1r_KPh0eDYwXNfA1fKrOI-AYKgZqs7MDV/view?usp=drive_link',
   ),
 ];
 
@@ -246,8 +238,6 @@ class CaseStudy {
   final String title, category, brief, approach, output, videoUrl;
 }
 
-// PLACEHOLDER case studies: replace with real projects Nikhil can share.
-// Order on the site: Real-Estate, UGC & Video Ads, Podcast.
 const caseStudies = <CaseStudy>[
   CaseStudy(
     'Property Listing Reel',
@@ -255,7 +245,7 @@ const caseStudies = <CaseStudy>[
     'A property listing needed a short reel that shows off the space and brings in enquiries.',
     'Cut the walkthrough footage to music, added text callouts for key features, smooth transitions, color correction and a contact CTA end card.',
     'A vertical listing reel ready for Instagram, YouTube Shorts and WhatsApp status.',
-    'https://www.youtube.com/shorts/RxRiWnXKXHc',
+    'https://drive.google.com/file/d/1a5G_CB-kVhzCI1UNX4YfFZxtpsCNwVyX/view?usp=drive_link',
   ),
   CaseStudy(
     'Product Launch UGC Ad',
@@ -263,7 +253,7 @@ const caseStudies = <CaseStudy>[
     'A product brand had raw creator footage and needed an ad that stops the scroll.',
     'Rebuilt the edit around a hook in the first two seconds, product highlights, benefit captions and a CTA end card.',
     'Ad creative delivered in 9:16 and 1:1 for social placements.',
-    'https://www.youtube.com/shorts/QNikDPdZxgU',
+    'https://drive.google.com/file/d/1R1X2a2anpQCRYJysOje3uIr53utpEbGA/view?usp=drive_link',
   ),
   CaseStudy(
     'Podcast Episode → Clip Series',
@@ -271,7 +261,7 @@ const caseStudies = <CaseStudy>[
     'A long podcast episode needed to become a set of short clips for Instagram and YouTube Shorts.',
     'Picked the strongest moments, cut multi-cam to the active speaker, added animated subtitles, B-roll and audio cleanup.',
     'Vertical clips with consistent caption styling, ready to post.',
-    'https://www.youtube.com/shorts/OwuTc_mzyo8',
+    'https://drive.google.com/file/d/1wrcs2ruv3_qMD4G381zO4ltQgqj_gh4X/view?usp=drive_link',
   ),
 ];
 
@@ -320,17 +310,6 @@ const software = <Software>[
   Software('CapCut', 'Cc', 'Short-form editing', Color(0xFFFFFFFF)),
 ];
 
-const skills = [
-  'Cutting & pacing',
-  'Animated captions',
-  'B-roll integration',
-  'Sound design',
-  'Color correction',
-  'Kinetic typography',
-  'Multi-cam editing',
-  'Chroma key',
-];
-
 // No testimonials yet, so the brief asks for "What You Can Expect".
 const expectations = <Feature>[
   Feature('A clear brief, upfront', 'We agree on style, length, platform and timeline before any editing starts.', Icons.assignment_turned_in_rounded),
@@ -340,28 +319,39 @@ const expectations = <Feature>[
 ];
 
 class CurrencyOption {
-  const CurrencyOption({required this.code, required this.symbol, required this.label, required this.ratePerInr});
+  const CurrencyOption({required this.code, required this.symbol, required this.label, required this.ratePerUsd});
   final String code;
   final String symbol;
   final String label;
-  final double ratePerInr;
+  final double ratePerUsd;
 }
 
-/// Base currency is INR; approximate conversion rates for international preview.
+/// Base currency is USD; approximate conversion rates for international preview.
 const currencies = <CurrencyOption>[
-  CurrencyOption(code: 'INR', symbol: '₹', label: 'INR (₹) — Base', ratePerInr: 1.0),
-  CurrencyOption(code: 'USD', symbol: '\$', label: 'USD (\$)', ratePerInr: 0.0118),
-  CurrencyOption(code: 'EUR', symbol: '€', label: 'EUR (€)', ratePerInr: 0.0110),
-  CurrencyOption(code: 'GBP', symbol: '£', label: 'GBP (£)', ratePerInr: 0.0093),
-  CurrencyOption(code: 'AED', symbol: 'AED ', label: 'AED (د.إ)', ratePerInr: 0.0433),
-  CurrencyOption(code: 'CAD', symbol: 'C\$', label: 'CAD (C\$)', ratePerInr: 0.0165),
-  CurrencyOption(code: 'AUD', symbol: 'A\$', label: 'AUD (A\$)', ratePerInr: 0.0182),
-  CurrencyOption(code: 'SGD', symbol: 'S\$', label: 'SGD (S\$)', ratePerInr: 0.0158),
+  CurrencyOption(code: 'USD', symbol: '\$', label: 'USD (\$)', ratePerUsd: 1.0),
+  CurrencyOption(code: 'INR', symbol: '₹', label: 'INR (₹)', ratePerUsd: 85.0),
+  CurrencyOption(code: 'EUR', symbol: '€', label: 'EUR (€)', ratePerUsd: 0.93),
+  CurrencyOption(code: 'GBP', symbol: '£', label: 'GBP (£)', ratePerUsd: 0.79),
+  CurrencyOption(code: 'AED', symbol: 'AED ', label: 'AED (د.إ)', ratePerUsd: 3.67),
+  CurrencyOption(code: 'CAD', symbol: 'C\$', label: 'CAD (C\$)', ratePerUsd: 1.40),
+  CurrencyOption(code: 'AUD', symbol: 'A\$', label: 'AUD (A\$)', ratePerUsd: 1.54),
+  CurrencyOption(code: 'SGD', symbol: 'S\$', label: 'SGD (S\$)', ratePerUsd: 1.34),
 ];
 
-String formatConvertedPrice(int amountInr, CurrencyOption currency) {
+CurrencyOption currencyForCountry(String? country) => switch (country) {
+  'India' => currencies[1],
+  'Germany' || 'France' || 'Netherlands' => currencies[2],
+  'United Kingdom' => currencies[3],
+  'United Arab Emirates' => currencies[4],
+  'Canada' => currencies[5],
+  'Australia' => currencies[6],
+  'Singapore' => currencies[7],
+  _ => currencies[0],
+};
+
+String _formatNumberForCurrency(int val, CurrencyOption currency) {
   if (currency.code == 'INR') {
-    final s = amountInr.toString();
+    final s = val.toString();
     if (s.length <= 3) return '${currency.symbol}$s';
     final last3 = s.substring(s.length - 3);
     var rest = s.substring(0, s.length - 3);
@@ -373,42 +363,103 @@ String formatConvertedPrice(int amountInr, CurrencyOption currency) {
     if (rest.isNotEmpty) groups.insert(0, rest);
     return '${currency.symbol}${groups.join(',')},$last3';
   }
-  final val = (amountInr * currency.ratePerInr).round().clamp(1, 99999999);
   final s = val.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
   return '${currency.symbol}$s';
 }
 
+String formatConvertedPrice(int amountUsd, CurrencyOption currency) {
+  if (currency.code == 'USD') return _formatNumberForCurrency(amountUsd, currency);
+  final val = (amountUsd * currency.ratePerUsd).round().clamp(1, 99999999);
+  return _formatNumberForCurrency(val, currency);
+}
+
+List<String> budgetsFor({required CurrencyOption currency, required bool monthly}) {
+  String fmt(int usd) => formatConvertedPrice(usd, currency);
+  if (monthly) {
+    return [
+      '${fmt(199)} / month (Basic · 20 videos)',
+      '${fmt(399)} / month (Standard · 20 videos)',
+      '${fmt(699)} / month (Premium · 20 videos)',
+      '${fmt(700)}+ / month (Custom retainer)',
+      'Not sure yet',
+    ];
+  }
+  return [
+    '${fmt(15)} – ${fmt(30)} (Single reel)',
+    '${fmt(30)} – ${fmt(50)} (Standard / Premium reel)',
+    '${fmt(50)} – ${fmt(150)} (Multi-reel / Custom edit)',
+    '${fmt(150)}+ (Full campaign / Long-form)',
+    'Not sure yet',
+  ];
+}
+
+/// Shared pricing selection so Pricing and Enquiry Form stay in sync.
+final selectedCurrencyNotifier = ValueNotifier<CurrencyOption>(currencies.first);
+final selectedPlanNotifier = ValueNotifier<({bool monthly, String tierName})?>(null);
+
 class PriceTier {
-  const PriceTier(this.name, this.price, this.amountInr, this.features, {this.highlight = false});
+  const PriceTier(this.name, this.price, this.amountUsd, this.features, {this.highlight = false});
   final String name, price;
-  final int amountInr;
+  final int amountUsd;
   final List<String> features;
   final bool highlight;
 }
 
+const monthlyPricing = <PriceTier>[
+  PriceTier('Basic', '\$199', 199, [
+    '20 Short-Form Videos',
+    'Clean cuts',
+    'Simple captions',
+    'Basic sound effects',
+    'Basic transitions',
+    'Up to 60 seconds',
+    '2 Revisions',
+  ]),
+  PriceTier('Standard', '\$399', 399, [
+    '20 Short-Form Videos',
+    'Smooth transitions',
+    'Basic color correction',
+    'Sound effects',
+    'Animated captions & highlighted words',
+    'Up to 60 seconds',
+    '3 Revisions',
+  ], highlight: true),
+  PriceTier('Premium', '\$699', 699, [
+    '20 Short-Form Videos',
+    'Advanced editing (fast cuts, zooms, effects, motion graphics)',
+    'High-quality captions',
+    'Professional color grading',
+    'Sound effects & music sync',
+    'Up to 60 seconds',
+    'Unlimited revisions (fair use)',
+  ]),
+];
+
 const singleReelPricing = <PriceTier>[
-  PriceTier('Basic', '₹499', 499, ['Clean cuts', 'Simple captions', 'Basic transitions', 'Sound effects', 'Up to 60 seconds']),
-  PriceTier('Standard', '₹799', 799, [
+  PriceTier('Basic', '\$15', 15, [
+    'Clean cuts',
+    'Simple captions',
+    'Basic transitions',
+    'Basic sound effects',
+    'Up to 60 seconds',
+    '2 Revisions',
+  ]),
+  PriceTier('Standard', '\$30', 30, [
     'Smooth transitions',
     'Animated captions & highlighted words',
     'Basic color correction',
     'Sound effects',
     'Up to 60 seconds',
+    '3 Revisions',
   ], highlight: true),
-  PriceTier('Premium', '₹1,499', 1499, [
-    'Advanced cuts, zooms & effects',
-    'Motion graphics',
+  PriceTier('Premium', '\$50', 50, [
+    'Advanced editing (fast cuts, zooms, effects, motion graphics)',
     'High-quality captions',
     'Professional color grading',
-    'Cinematic transitions & music sync',
+    'Sound effects & music sync',
     'Up to 60 seconds',
+    'Unlimited revisions (fair use)',
   ]),
-];
-
-const monthlyPricing = <PriceTier>[
-  PriceTier('Basic', '₹8,999', 8999, ['20 reels / month', 'Basic package edits']),
-  PriceTier('Standard', '₹14,999', 14999, ['20 reels / month', 'Standard package edits'], highlight: true),
-  PriceTier('Premium', '₹22,000', 22000, ['20 reels / month', 'Premium package edits']),
 ];
 
 const faqs = <(String, String)>[
@@ -432,8 +483,8 @@ const contactCta =
     'bring your content to life through professional video editing. Tell me about your project, and let\'s create something impactful.';
 
 const countries = [
-  'India',
   'United States',
+  'India',
   'United Kingdom',
   'Canada',
   'Australia',
@@ -448,6 +499,3 @@ const countries = [
   'Saudi Arabia',
   'Other',
 ];
-
-const budgetsInr = ['Under ₹1,000', '₹1,000 – ₹5,000', '₹5,000 – ₹15,000', '₹15,000 – ₹25,000', '₹25,000+', 'Not sure yet'];
-const budgetsUsd = ['Under \$100', '\$100 – \$300', '\$300 – \$800', '\$800 – \$1,500', '\$1,500+', 'Not sure yet'];

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../content/site_content.dart';
 import '../pages/home_page.dart';
 import '../theme/app_theme.dart';
+import '../widgets/platform_logos.dart';
 import '../widgets/reveal.dart';
 import '../widgets/ui.dart';
 import '../widgets/web_painters.dart';
@@ -24,16 +25,16 @@ class ContactSection extends StatelessWidget {
         Reveal(child: Text(contactCta, style: AppText.body(context.isMobile ? 15 : 17))),
         const SizedBox(height: 30),
         for (final (i, c) in [
-          (Icons.chat_rounded, 'WhatsApp', Contact.whatsappDisplay, Contact.whatsappUrl("Hi Nikhil, I'd like to discuss a video editing project.")),
-          (Icons.mail_rounded, 'Email', Contact.email, 'mailto:${Contact.email}?subject=${Uri.encodeComponent('Video editing enquiry')}'),
-          (Icons.camera_alt_rounded, 'Instagram', Contact.instagramHandle, Contact.instagramUrl),
+          (SocialPlatform.whatsapp, 'WhatsApp', Contact.whatsappDisplay, Contact.whatsappUrl("Hi Nikhil, I'd like to discuss a video editing project.")),
+          (SocialPlatform.email, 'Email', Contact.email, 'mailto:${Contact.email}?subject=${Uri.encodeComponent('Video editing enquiry')}'),
+          (SocialPlatform.instagram, 'Instagram', Contact.instagramHandle, Contact.instagramUrl),
         ].indexed)
           Reveal(
             style: RevealStyle.slideLeft,
             delay: Duration(milliseconds: 90 * i),
             child: Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: _ContactLink(icon: c.$1, label: c.$2, value: c.$3, url: c.$4, red: i.isEven),
+              child: _ContactLink(platform: c.$1, label: c.$2, value: c.$3, url: c.$4, red: i.isEven),
             ),
           ),
         const SizedBox(height: 10),
@@ -70,8 +71,8 @@ class ContactSection extends StatelessWidget {
 }
 
 class _ContactLink extends StatefulWidget {
-  const _ContactLink({required this.icon, required this.label, required this.value, required this.url, required this.red});
-  final IconData icon;
+  const _ContactLink({required this.platform, required this.label, required this.value, required this.url, required this.red});
+  final SocialPlatform platform;
   final String label, value, url;
   final bool red;
   @override
@@ -103,12 +104,7 @@ class _ContactLinkState extends State<_ContactLink> {
             ),
             child: Row(
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(11)),
-                  child: Icon(widget.icon, color: Colors.white, size: 22),
-                ),
+                AnimatedSocialLogo(platform: widget.platform, size: 46, hovered: _h),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -157,14 +153,48 @@ class _EnquiryFormState extends State<EnquiryForm> {
   String? _country;
   String? _service;
   String _type = 'One-time project';
+  CurrencyOption _currency = selectedCurrencyNotifier.value;
   String? _budget;
   _Status _status = _Status.idle;
   bool _viaWhatsApp = false;
 
-  bool get _inr => _country == null || _country == 'India';
+  bool get _isMonthly => _type == 'Monthly retainer';
+
+  @override
+  void initState() {
+    super.initState();
+    selectedCurrencyNotifier.addListener(_onSharedCurrency);
+    selectedPlanNotifier.addListener(_onSharedPlan);
+  }
+
+  void _onSharedCurrency() {
+    if (!mounted || _currency == selectedCurrencyNotifier.value) return;
+    setState(() {
+      _currency = selectedCurrencyNotifier.value;
+      _budget = null;
+    });
+  }
+
+  void _onSharedPlan() {
+    final plan = selectedPlanNotifier.value;
+    if (!mounted || plan == null) return;
+    setState(() {
+      _type = plan.monthly ? 'Monthly retainer' : 'One-time project';
+      final list = budgetsFor(currency: _currency, monthly: plan.monthly);
+      final idx = switch (plan.tierName) {
+        'Basic' => 0,
+        'Standard' => 1,
+        'Premium' => plan.monthly ? 2 : 1,
+        _ => 0,
+      };
+      _budget = list[idx.clamp(0, list.length - 1)];
+    });
+  }
 
   @override
   void dispose() {
+    selectedCurrencyNotifier.removeListener(_onSharedCurrency);
+    selectedPlanNotifier.removeListener(_onSharedPlan);
     for (final c in [_name, _email, _brand, _details, _honeypot]) {
       c.dispose();
     }
@@ -233,6 +263,7 @@ class _EnquiryFormState extends State<EnquiryForm> {
       _service = null;
       _budget = null;
       _type = 'One-time project';
+      _currency = selectedCurrencyNotifier.value;
     });
   }
 
@@ -339,7 +370,7 @@ class _EnquiryFormState extends State<EnquiryForm> {
               Expanded(child: b),
             ],
           );
-    final budgets = _inr ? budgetsInr : budgetsUsd;
+    final budgets = budgetsFor(currency: _currency, monthly: _isMonthly);
 
     return Form(
       key: _form,
@@ -385,9 +416,12 @@ class _EnquiryFormState extends State<EnquiryForm> {
               isExpanded: true,
               items: [for (final c in countries) DropdownMenuItem(value: c, child: Text(c))],
               onChanged: (v) => setState(() {
-                final wasInr = _inr;
                 _country = v;
-                if (wasInr != _inr) _budget = null;
+                final nextCurrency = currencyForCountry(v);
+                if (nextCurrency != _currency) {
+                  _currency = nextCurrency;
+                  _budget = null;
+                }
               }),
               validator: (v) => v == null ? 'Please select your country' : null,
             ),
@@ -412,7 +446,17 @@ class _EnquiryFormState extends State<EnquiryForm> {
             spacing: 10,
             runSpacing: 10,
             children: [
-              for (final t in const ['One-time project', 'Monthly retainer']) _TypePill(label: t, selected: _type == t, onTap: () => setState(() => _type = t)),
+              for (final t in const ['One-time project', 'Monthly retainer'])
+                _TypePill(
+                  label: t,
+                  selected: _type == t,
+                  onTap: () => setState(() {
+                    if (_type != t) {
+                      _type = t;
+                      _budget = null;
+                    }
+                  }),
+                ),
             ],
           ),
           const SizedBox(height: 18),
@@ -424,15 +468,71 @@ class _EnquiryFormState extends State<EnquiryForm> {
             validator: (v) => (v == null || v.trim().length < 10) ? 'Tell me a little about the project (10+ characters)' : null,
           ),
           const SizedBox(height: 16),
-          DropdownButtonFormField<String>(
-            key: ValueKey(_inr),
-            initialValue: _budget,
-            decoration: dec(_inr ? 'Budget range (INR)' : 'Budget range (USD)'),
-            dropdownColor: AppColors.surfaceHi,
-            isExpanded: true,
-            items: [for (final b in budgets) DropdownMenuItem(value: b, child: Text(b))],
-            onChanged: (v) => setState(() => _budget = v),
-          ),
+          if (mobile) ...[
+            DropdownButtonFormField<CurrencyOption>(
+              key: ValueKey('cur-${_currency.code}'),
+              initialValue: _currency,
+              decoration: dec('Currency'),
+              dropdownColor: AppColors.surfaceHi,
+              isExpanded: true,
+              items: [for (final c in currencies) DropdownMenuItem(value: c, child: Text(c.label))],
+              onChanged: (c) {
+                if (c == null) return;
+                setState(() {
+                  _currency = c;
+                  _budget = null;
+                });
+                selectedCurrencyNotifier.value = c;
+              },
+            ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<String>(
+              key: ValueKey('${_currency.code}-$_type-$_budget'),
+              initialValue: budgets.contains(_budget) ? _budget : null,
+              decoration: dec('Budget range (${_currency.code})'),
+              dropdownColor: AppColors.surfaceHi,
+              isExpanded: true,
+              items: [for (final b in budgets) DropdownMenuItem(value: b, child: Text(b))],
+              onChanged: (v) => setState(() => _budget = v),
+            ),
+          ] else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 4,
+                  child: DropdownButtonFormField<CurrencyOption>(
+                    key: ValueKey('cur-${_currency.code}'),
+                    initialValue: _currency,
+                    decoration: dec('Currency'),
+                    dropdownColor: AppColors.surfaceHi,
+                    isExpanded: true,
+                    items: [for (final c in currencies) DropdownMenuItem(value: c, child: Text(c.label))],
+                    onChanged: (c) {
+                      if (c == null) return;
+                      setState(() {
+                        _currency = c;
+                        _budget = null;
+                      });
+                      selectedCurrencyNotifier.value = c;
+                    },
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  flex: 6,
+                  child: DropdownButtonFormField<String>(
+                    key: ValueKey('${_currency.code}-$_type-$_budget'),
+                    initialValue: budgets.contains(_budget) ? _budget : null,
+                    decoration: dec('Budget range (${_currency.code})'),
+                    dropdownColor: AppColors.surfaceHi,
+                    isExpanded: true,
+                    items: [for (final b in budgets) DropdownMenuItem(value: b, child: Text(b))],
+                    onChanged: (v) => setState(() => _budget = v),
+                  ),
+                ),
+              ],
+            ),
           // Honeypot: invisible to people, bots tend to fill it.
           Offstage(
             child: ExcludeSemantics(
@@ -585,11 +685,11 @@ class FooterSection extends StatelessWidget {
                       children: [
                         Text('© 2026 Nikhil Cutz · Video Editor & Creative Storyteller', style: AppText.body(13, color: AppColors.textDim)),
                         Wrap(
-                          spacing: 8,
+                          spacing: 10,
                           children: [
-                            _FooterIcon(Icons.chat_rounded, 'WhatsApp', Contact.whatsappUrl()),
-                            _FooterIcon(Icons.mail_rounded, 'Email', 'mailto:${Contact.email}'),
-                            _FooterIcon(Icons.camera_alt_rounded, 'Instagram', Contact.instagramUrl),
+                            _FooterIcon(SocialPlatform.whatsapp, 'WhatsApp', Contact.whatsappUrl()),
+                            _FooterIcon(SocialPlatform.email, 'Email', 'mailto:${Contact.email}'),
+                            _FooterIcon(SocialPlatform.instagram, 'Instagram', Contact.instagramUrl),
                           ],
                         ),
                         TextButton(
@@ -638,8 +738,8 @@ class FooterSection extends StatelessWidget {
 }
 
 class _FooterIcon extends StatefulWidget {
-  const _FooterIcon(this.icon, this.label, this.url);
-  final IconData icon;
+  const _FooterIcon(this.platform, this.label, this.url);
+  final SocialPlatform platform;
   final String label, url;
   @override
   State<_FooterIcon> createState() => _FooterIconState();
@@ -663,13 +763,14 @@ class _FooterIconState extends State<_FooterIcon> {
             duration: const Duration(milliseconds: 220),
             width: 42,
             height: 42,
+            padding: const EdgeInsets.all(5),
             transform: Matrix4.translationValues(0, _h ? -4 : 0, 0),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: _h ? AppColors.red : Colors.transparent,
+              color: AppColors.surface,
               border: Border.all(color: _h ? AppColors.red : Colors.white24),
             ),
-            child: Icon(widget.icon, color: Colors.white, size: 19),
+            child: AnimatedSocialLogo(platform: widget.platform, size: 30, hovered: _h),
           ),
         ),
       ),

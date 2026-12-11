@@ -32,12 +32,9 @@ To preview it locally: `cd web_build && python3 -m http.server 8080` then open h
 
 Portfolio videos live in `lib/content/site_content.dart` (`projects`). Each `videoUrl` can be:
 
-- a **YouTube or YouTube Shorts link** (e.g. `https://www.youtube.com/shorts/VIDEO_ID`): the thumbnail is shown in the phone stack
-  and the video plays inside the phone with YouTube's own player when tapped, or
+- a **Google Drive share link** (e.g. `https://drive.google.com/file/d/FILE_ID/view?usp=drive_link`) or **YouTube / Shorts link**: the thumbnail is shown in the phone stack
+  and the video plays inside the phone when tapped, or
 - an **MP4** in `web/videos/` (e.g. `videos/my-edit.mp4`), which opens in the lightbox player.
-
-The current entries are **sample YouTube Shorts by other creators**, used only to demo the layout, and show a "SAMPLE" badge.
-Before launch, replace every link with Nikhil's own Shorts / Reels uploads and set `sample: false`.
 
 ### Phone stack carousel
 
@@ -74,4 +71,4 @@ To receive enquiries by email instead, create a free Formspree / Web3Forms / Get
 
 - Fonts (Anton, Bangers, Manrope) and CanvasKit are bundled, so the site does not depend on Google's CDNs.
 - Respects the "reduce motion" accessibility setting: scroll reveals and web animations switch off.
-- Pricing defaults to Monthly (with Single Reel second) in base INR, includes a currency converter dropdown for international visitors, and offers a "Get a Custom Quote" path.
+- Pricing defaults to Monthly (with Single Reel second) in base USD, includes a currency converter dropdown (INR, EUR, GBP, AED, CAD, AUD, SGD), and offers a "Get a Custom Quote" path.

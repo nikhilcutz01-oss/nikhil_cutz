@@ -16,21 +16,15 @@ Future<void> openVideo(BuildContext context, {required String url, required Stri
     barrierDismissible: true,
     barrierLabel: 'Close video',
     barrierColor: Colors.black.withValues(alpha: .88),
-    transitionDuration: const Duration(milliseconds: 420),
-    pageBuilder: (_, _, _) => youTubeId(url) != null ? _YouTubeLightbox(id: youTubeId(url)!, title: title) : _VideoLightbox(url: url, title: title),
-    transitionBuilder: (_, a, _, child) {
-      final t = Curves.easeOutBack.transform(a.value);
-      return Opacity(
-        opacity: a.value,
-        child: Transform.scale(scale: .85 + .15 * t, child: child),
-      );
-    },
+    transitionDuration: const Duration(milliseconds: 220),
+    pageBuilder: (_, _, _) => isEmbeddableVideo(url) ? _EmbedLightbox(url: url, title: title) : _VideoLightbox(url: url, title: title),
+    transitionBuilder: (_, a, _, child) => isEmbeddableVideo(url) ? child : FadeTransition(opacity: a, child: child),
   );
 }
 
-class _YouTubeLightbox extends StatelessWidget {
-  const _YouTubeLightbox({required this.id, required this.title});
-  final String id, title;
+class _EmbedLightbox extends StatelessWidget {
+  const _EmbedLightbox({required this.url, required this.title});
+  final String url, title;
 
   @override
   Widget build(BuildContext context) {
@@ -59,17 +53,10 @@ class _YouTubeLightbox extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            Container(
+            SizedBox(
               width: w,
               height: w * 16 / 9,
-              decoration: BoxDecoration(
-                color: Colors.black,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.red, width: 2),
-                boxShadow: const [BoxShadow(color: AppColors.blue, offset: Offset(8, 8))],
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: youTubePlayer(id),
+              child: videoEmbedPlayer(url),
             ),
           ],
         ),
@@ -285,7 +272,7 @@ class _HoverPreviewState extends State<HoverPreview> {
   }
 
   Future<void> _start() async {
-    if (youTubeId(widget.url) != null) return; // no inline previews for embeds
+    if (isEmbeddableVideo(widget.url)) return; // no inline previews for embeds
     final c = VideoPlayerController.networkUrl(Uri.parse(widget.url), videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
     _c = c;
     try {

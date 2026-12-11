@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'intro/intro_slot.dart';
+import 'intro/reel_logo_intro.dart';
 import 'pages/home_page.dart';
 import 'theme/app_theme.dart';
 
-/// Plug Nikhil's intro in here when it is ready (see lib/intro/intro_slot.dart).
-const IntroBuilder? kIntroBuilder = null;
+/// Dribbble "Reel logo animation" inspired intro (without text).
+const IntroBuilder kIntroBuilder = _buildIntro;
+Widget _buildIntro(BuildContext context, VoidCallback onFinished) => ReelLogoIntro(onFinished: onFinished);
 
 void main() => runApp(const NikhilCutzApp());
 

@@ -148,6 +148,7 @@ class _HeroSectionState extends State<HeroSection> with TickerProviderStateMixin
 
   Widget _fade(double from, double to, Widget child, {double dy = 30, double dx = 0}) {
     final t = _seg(from, to);
+    if (t >= 1.0) return child;
     return Opacity(
       opacity: t,
       child: Transform.translate(offset: Offset(dx * (1 - t), dy * (1 - t)), child: child),
@@ -279,21 +280,20 @@ class _TaglineWords extends StatelessWidget {
               Builder(
                 builder: (_) {
                   final local = ((t * words.length * 1.4) - i).clamp(0.0, 1.0);
-                  final e = Curves.easeOutBack.transform(local);
                   final accent = words[i].startsWith('Capture') || words[i].startsWith('Attention');
+                  final word = accent
+                      ? ShaderMask(
+                          shaderCallback: (r) => const LinearGradient(colors: [Color(0xFFFF4D55), Color(0xFF5B8CFF)]).createShader(r),
+                          child: Text(words[i], style: AppText.display(size)),
+                        )
+                      : Text(words[i], style: AppText.display(size, color: Colors.white.withValues(alpha: .92)));
+                  if (local >= 1.0) return word;
+                  final e = Curves.easeOutBack.transform(local);
                   return Opacity(
                     opacity: local,
                     child: Transform.translate(
                       offset: Offset(0, 22 * (1 - e)),
-                      child: Transform.rotate(
-                        angle: .12 * (1 - e),
-                        child: accent
-                            ? ShaderMask(
-                                shaderCallback: (r) => const LinearGradient(colors: [Color(0xFFFF4D55), Color(0xFF5B8CFF)]).createShader(r),
-                                child: Text(words[i], style: AppText.display(size)),
-                              )
-                            : Text(words[i], style: AppText.display(size, color: Colors.white.withValues(alpha: .92))),
-                      ),
+                      child: Transform.rotate(angle: .12 * (1 - e), child: word),
                     ),
                   );
                 },
@@ -312,7 +312,24 @@ class _LiveDot extends StatefulWidget {
 }
 
 class _LiveDotState extends State<_LiveDot> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))..repeat();
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
+  late final Animation<double> _scale = Tween<double>(begin: .45, end: 1.0).animate(CurvedAnimation(parent: _c, curve: Curves.easeOut));
+  late final Animation<double> _fade = Tween<double>(begin: .9, end: 0.0).animate(CurvedAnimation(parent: _c, curve: Curves.easeOut));
+  bool _running = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final still = MediaQuery.disableAnimationsOf(context);
+    if (still && _running) {
+      _c.stop();
+      _running = false;
+    } else if (!still && !_running) {
+      _c.repeat();
+      _running = true;
+    }
+  }
+
   @override
   void dispose() {
     _c.dispose();
@@ -320,26 +337,26 @@ class _LiveDotState extends State<_LiveDot> with SingleTickerProviderStateMixin 
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 14,
-    height: 14,
-    child: AnimatedBuilder(
-      animation: _c,
-      builder: (_, _) => Stack(
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: SizedBox(
+      width: 14,
+      height: 14,
+      child: Stack(
         alignment: Alignment.center,
         children: [
-          Container(
-            width: 6 + 8 * _c.value,
-            height: 6 + 8 * _c.value,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xFF3DDC84).withValues(alpha: 1 - _c.value),
+          ScaleTransition(
+            scale: _scale,
+            child: FadeTransition(
+              opacity: _fade,
+              child: const DecoratedBox(
+                decoration: BoxDecoration(shape: BoxShape.circle, color: Color(0xFF3DDC84)),
+                child: SizedBox(width: 14, height: 14),
+              ),
             ),
           ),
-          Container(
-            width: 7,
-            height: 7,
-            decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF3DDC84)),
+          const DecoratedBox(
+            decoration: BoxDecoration(shape: BoxShape.circle, color: Color(0xFF3DDC84)),
+            child: SizedBox(width: 7, height: 7),
           ),
         ],
       ),

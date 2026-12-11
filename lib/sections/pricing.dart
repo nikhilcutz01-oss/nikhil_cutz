@@ -15,7 +15,25 @@ class PricingSection extends StatefulWidget {
 
 class _PricingSectionState extends State<PricingSection> {
   bool _monthly = true;
-  CurrencyOption _currency = currencies.first;
+  CurrencyOption _currency = selectedCurrencyNotifier.value;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedCurrencyNotifier.addListener(_syncCurrency);
+  }
+
+  void _syncCurrency() {
+    if (mounted && _currency != selectedCurrencyNotifier.value) {
+      setState(() => _currency = selectedCurrencyNotifier.value);
+    }
+  }
+
+  @override
+  void dispose() {
+    selectedCurrencyNotifier.removeListener(_syncCurrency);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +59,13 @@ class _PricingSectionState extends State<PricingSection> {
               runSpacing: 14,
               children: [
                 _Toggle(monthly: _monthly, onChanged: (v) => setState(() => _monthly = v)),
-                _CurrencyDropdown(value: _currency, onChanged: (c) => setState(() => _currency = c)),
+                _CurrencyDropdown(
+                  value: _currency,
+                  onChanged: (c) {
+                    setState(() => _currency = c);
+                    selectedCurrencyNotifier.value = c;
+                  },
+                ),
               ],
             ),
           ),
@@ -71,9 +95,9 @@ class _PricingSectionState extends State<PricingSection> {
           const SizedBox(height: 14),
           Reveal(
             child: Text(
-              _currency.code == 'INR'
-                  ? 'Prices in Indian Rupees (INR). Single reels are up to 60 seconds.'
-                  : 'Converted from base INR (₹) at approximate rates for ${_currency.code}. Single reels are up to 60 seconds.',
+              _currency.code == 'USD'
+                  ? 'Prices in US Dollars (USD). Price may vary depending on footage and complexity.'
+                  : 'Converted from base USD (\$) at approximate rates for ${_currency.code}. Price may vary depending on footage and complexity.',
               textAlign: TextAlign.center,
               style: AppText.body(13, color: AppColors.textMute),
             ),
@@ -212,7 +236,8 @@ class _PriceCardState extends State<_PriceCard> {
   Widget build(BuildContext context) {
     final t = widget.t;
     final hi = t.highlight;
-    final formattedPrice = formatConvertedPrice(t.amountInr, widget.currency);
+    final formattedPrice = formatConvertedPrice(t.amountUsd, widget.currency);
+    final priceSize = formattedPrice.length >= 6 ? 40.0 : (formattedPrice.length >= 5 ? 46.0 : 54.0);
     return MouseRegion(
       onEnter: (_) => setState(() => _h = true),
       onExit: (_) => setState(() => _h = false),
@@ -251,12 +276,12 @@ class _PriceCardState extends State<_PriceCard> {
                 spacing: 8,
                 runSpacing: 4,
                 children: [
-                  Text(formattedPrice, style: AppText.display(widget.currency.code == 'AED' ? 44 : 54)),
+                  Text(formattedPrice, style: AppText.display(priceSize)),
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Text(widget.monthly ? '/ month' : '/ reel', style: AppText.body(14)),
                   ),
-                  if (widget.currency.code != 'INR')
+                  if (widget.currency.code != 'USD')
                     Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: Text('(Base ${t.price})', style: AppText.body(12.5, color: AppColors.textMute)),
@@ -286,7 +311,15 @@ class _PriceCardState extends State<_PriceCard> {
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
-                child: CtaButton(label: 'Choose ${t.name}', primary: hi, icon: Icons.arrow_forward_rounded, onTap: () => Nav.to(context, Sec.contact)),
+                child: CtaButton(
+                  label: 'Choose ${t.name}',
+                  primary: hi,
+                  icon: Icons.arrow_forward_rounded,
+                  onTap: () {
+                    selectedPlanNotifier.value = (monthly: widget.monthly, tierName: t.name);
+                    Nav.to(context, Sec.contact);
+                  },
+                ),
               ),
             ],
           ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../content/site_content.dart';
 import '../theme/app_theme.dart';
+import '../widgets/platform_logos.dart';
 import '../widgets/reveal.dart';
 import '../widgets/ui.dart';
 
@@ -220,30 +221,9 @@ class SoftwareSection extends StatelessWidget {
                 Reveal(
                   style: RevealStyle.zoom,
                   delay: Duration(milliseconds: 90 * i),
-                  child: _ToolCard(s: software[i], i: i),
+                  child: _ToolCard(s: software[i]),
                 ),
             ],
-          ),
-          const SizedBox(height: 30),
-          Reveal(
-            child: Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                for (var i = 0; i < skills.length; i++)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(40),
-                      border: Border.all(color: i.isEven ? AppColors.red.withValues(alpha: .5) : AppColors.blue.withValues(alpha: .6)),
-                    ),
-                    child: Text(
-                      skills[i],
-                      style: AppText.body(14, color: Colors.white, weight: FontWeight.w600, height: 1.2),
-                    ),
-                  ),
-              ],
-            ),
           ),
         ],
       ),
@@ -252,9 +232,8 @@ class SoftwareSection extends StatelessWidget {
 }
 
 class _ToolCard extends StatelessWidget {
-  const _ToolCard({required this.s, required this.i});
+  const _ToolCard({required this.s});
   final Software s;
-  final int i;
   @override
   Widget build(BuildContext context) {
     return TiltCard(
@@ -268,17 +247,7 @@ class _ToolCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Container(
-              width: 54,
-              height: 54,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: i.isEven ? AppColors.redDeep : AppColors.blueDeep,
-                border: Border.all(color: i.isEven ? AppColors.red : AppColors.blue, width: 2),
-              ),
-              alignment: Alignment.center,
-              child: Text(s.short, style: AppText.display(22)),
-            ),
+            ToolLogo(short: s.short, size: 54),
             const SizedBox(width: 16),
             Expanded(
               child: Column(

@@ -9,11 +9,12 @@ import '../widgets/video.dart';
 import '../widgets/web_painters.dart';
 
 IconData _iconFor(String category) => switch (category) {
+  'Real Estate' || 'Real-Estate Video Editing' => Icons.home_work_rounded,
   'Talking-Head' => Icons.record_voice_over_rounded,
   'Podcast' || 'Podcast Editing' => Icons.mic_rounded,
   'UGC / Product Ads' || 'UGC & Video Ads' => Icons.shopping_bag_rounded,
   'Business Reels' => Icons.business_center_rounded,
-  'Real-Estate Video Editing' => Icons.home_work_rounded,
+  'Raw & Final' => Icons.compare_rounded,
   'YouTube / Long-Form' => Icons.smart_display_rounded,
   'Motion Graphics' => Icons.auto_awesome_rounded,
   _ => Icons.movie_rounded,
@@ -318,9 +319,11 @@ class _CaseMediaState extends State<_CaseMedia> {
                       fit: StackFit.expand,
                       children: [
                         Poster(icon: _iconFor(widget.cs.category), seed: widget.seed),
-                        if (thumbnailFor(widget.cs.videoUrl) case final t?)
+                        if (localThumbnailFor(widget.cs.videoUrl) case final local?)
+                          Image.asset(local, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink())
+                        else if (thumbnailFor(widget.cs.videoUrl) case final t?)
                           Image.network(t, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink()),
-                        HoverPreview(url: widget.cs.videoUrl, active: _h),
+                        if (!isEmbeddableVideo(widget.cs.videoUrl)) HoverPreview(url: widget.cs.videoUrl, active: _h),
                         Center(child: PlayBadge(size: 60, hot: _h)),
                       ],
                     ),
