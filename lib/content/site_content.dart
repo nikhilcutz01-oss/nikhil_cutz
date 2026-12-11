@@ -26,7 +26,7 @@ class HeroCopy {
   static const body =
       'I help content creators, personal brands, and businesses transform raw footage into engaging, '
       'high-quality videos that connect with audiences and strengthen their online presence.';
-  static const services = ['Real-Estate Video Editing', 'Short-Form Video Editing', 'YouTube Editing', 'Podcast Editing', 'UGC Editing', 'Brand Videos'];
+  static const services = ['Short-Form Video Editing', 'YouTube Editing', 'Podcast Editing', 'UGC Editing', 'Real-Estate Video Editing' , 'Brand Videos'];
   static const supporting = 'Available for projects worldwide.';
 }
 
@@ -75,12 +75,6 @@ const services = <Service>[
     Icons.smart_display_rounded,
     'Talking-head videos, educational content, vlogs, tutorials and repurposing long-form videos into Shorts.',
     ['Talking-head', 'Tutorials', 'Vlogs', 'Long-form to Shorts'],
-  ),
-  Service(
-    'Motion Graphics & Creative Editing',
-    Icons.auto_awesome_rounded,
-    'Animated typography, 3D text animations, logo animations, kinetic typography and chroma key.',
-    ['Kinetic type', '3D text', 'Logo animation', 'Chroma key', 'Advanced transitions'],
   ),
 ];
 
