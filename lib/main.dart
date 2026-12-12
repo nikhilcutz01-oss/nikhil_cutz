@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import 'intro/brand_splash_intro.dart';
@@ -21,7 +22,8 @@ class NikhilCutzApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       home: IntroSlot(
-        intro: kIntroBuilder,
+        // On web, web/index.html #splash serves the single loading screen so it never plays twice.
+        intro: kIsWeb ? null : kIntroBuilder,
         builder: (context, introDone) => HomePage(introDone: introDone),
       ),
     );

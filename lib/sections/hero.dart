@@ -16,7 +16,7 @@ class HeroSection extends StatefulWidget {
 }
 
 class _HeroSectionState extends State<HeroSection> with TickerProviderStateMixin {
-  late final AnimationController _enter = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+  late final AnimationController _enter = AnimationController(vsync: this, duration: const Duration(milliseconds: 950));
   final _pointer = ValueNotifier<Offset>(Offset.zero);
 
   @override
