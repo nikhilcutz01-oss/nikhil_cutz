@@ -1,5 +1,5 @@
-import 'dart:math' as math;
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
@@ -45,17 +45,19 @@ class _EmbedLightbox extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(title, style: AppText.display(mobile ? 19 : 22), overflow: TextOverflow.ellipsis),
+                    child: Text(title, style: AppText.display(mobile ? 18 : 22), overflow: TextOverflow.ellipsis),
                   ),
                   IconButton(
                     tooltip: 'Open in new tab',
+                    visualDensity: VisualDensity.compact,
                     onPressed: () => openLink(url),
-                    icon: Icon(Icons.open_in_new_rounded, color: Colors.white70, size: mobile ? 20 : 22),
+                    icon: Icon(Icons.open_in_new_rounded, color: Colors.white70, size: mobile ? 18 : 22),
                   ),
                   IconButton(
                     tooltip: 'Close',
+                    visualDensity: VisualDensity.compact,
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.close_rounded, color: Colors.white, size: mobile ? 26 : 30),
+                    icon: Icon(Icons.close_rounded, color: Colors.white, size: mobile ? 22 : 30),
                   ),
                 ],
               ),
@@ -111,9 +113,10 @@ class _VideoLightboxState extends State<_VideoLightbox> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
+    final mobile = context.isMobile;
     final ready = _c.value.isInitialized;
     final ar = ready ? _c.value.aspectRatio : 16 / 9;
-    double w = size.width * (context.isMobile ? .94 : .78);
+    double w = size.width * (mobile ? .94 : .78);
     double h = w / ar;
     final maxH = size.height * .78;
     if (h > maxH) {
@@ -131,12 +134,13 @@ class _VideoLightboxState extends State<_VideoLightbox> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(widget.title, style: AppText.display(context.isMobile ? 20 : 26), overflow: TextOverflow.ellipsis),
+                    child: Text(widget.title, style: AppText.display(mobile ? 18 : 26), overflow: TextOverflow.ellipsis),
                   ),
                   IconButton(
                     tooltip: 'Close',
+                    visualDensity: VisualDensity.compact,
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded, color: Colors.white, size: 30),
+                    icon: Icon(Icons.close_rounded, color: Colors.white, size: mobile ? 22 : 30),
                   ),
                 ],
               ),
@@ -170,7 +174,7 @@ class _VideoLightboxState extends State<_VideoLightbox> {
                             opacity: _c.value.isPlaying ? 0 : 1,
                             child: Container(
                               color: Colors.black38,
-                              child: Center(child: Icon(Icons.play_arrow_rounded, size: context.isMobile ? 54 : 80, color: Colors.white)),
+                              child: Center(child: Icon(Icons.play_arrow_rounded, size: mobile ? 44 : 80, color: Colors.white)),
                             ),
                           ),
                           Align(
@@ -193,18 +197,20 @@ class _VideoLightboxState extends State<_VideoLightbox> {
                   children: [
                     IconButton(
                       tooltip: _c.value.isPlaying ? 'Pause' : 'Play',
-                      iconSize: context.isMobile ? 20 : 24,
+                      visualDensity: VisualDensity.compact,
+                      iconSize: mobile ? 18 : 24,
                       onPressed: () => _c.value.isPlaying ? _c.pause() : _c.play(),
                       icon: Icon(_c.value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.white),
                     ),
                     IconButton(
                       tooltip: _c.value.volume == 0 ? 'Unmute' : 'Mute',
-                      iconSize: context.isMobile ? 20 : 24,
+                      visualDensity: VisualDensity.compact,
+                      iconSize: mobile ? 18 : 24,
                       onPressed: () => _c.setVolume(_c.value.volume == 0 ? 1 : 0),
                       icon: Icon(_c.value.volume == 0 ? Icons.volume_off_rounded : Icons.volume_up_rounded, color: Colors.white),
                     ),
                     const Spacer(),
-                    Text('${_fmt(_c.value.position)} / ${_fmt(_c.value.duration)}', style: AppText.body(13)),
+                    Text('${_fmt(_c.value.position)} / ${_fmt(_c.value.duration)}', style: AppText.body(mobile ? 11.5 : 13)),
                   ],
                 ),
               ),
