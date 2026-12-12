@@ -491,7 +491,7 @@ const monthlyPricing = <PriceTier>[
     'Simple captions',
     'Basic sound effects',
     'Basic transitions',
-    'Up to 60 seconds each',
+    'Up to 1 minute each',
     '3 Revisions',
   ]),
   PriceTier('Standard', '\$229', [
@@ -500,7 +500,7 @@ const monthlyPricing = <PriceTier>[
     'Basic color correction',
     'Sound effects',
     'Animated captions & highlighted words',
-    'Up to 60 seconds each',
+    'Up to 1 minute each',
     '3 Revisions',
   ], highlight: true),
   PriceTier('Premium', '\$329', [
@@ -509,7 +509,7 @@ const monthlyPricing = <PriceTier>[
     'High-quality captions',
     'Professional color grading',
     'Sound effects & music sync',
-    'Up to 60 seconds each',
+    'Up to 1 minute each',
     '3 Revisions',
   ]),
 ];
@@ -520,7 +520,7 @@ const singleReelPricing = <PriceTier>[
     'Simple captions',
     'Basic transitions',
     'Basic sound effects',
-    'Up to 60 seconds per reel',
+    'Up to 1 minute per reel',
     '3 Revisions',
   ]),
   PriceTier('Standard', '\$15', [
@@ -528,7 +528,7 @@ const singleReelPricing = <PriceTier>[
     'Animated captions & highlighted words',
     'Basic color correction',
     'Sound effects',
-    'Up to 60 seconds per reel',
+    'Up to 1 minute per reel',
     '3 Revisions',
   ], highlight: true),
   PriceTier('Premium', '\$22', [
@@ -536,7 +536,7 @@ const singleReelPricing = <PriceTier>[
     'High-quality captions',
     'Professional color grading',
     'Sound effects & music sync',
-    'Up to 60 seconds per reel',
+    'Up to 1 minute per reel',
     '3 Revisions',
   ]),
 ];
