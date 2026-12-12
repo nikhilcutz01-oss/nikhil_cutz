@@ -63,7 +63,7 @@ The portfolio fades in underneath and the hero entrance animation starts only af
 ## Enquiry form
 
 Validation, a hidden honeypot and a minimum time-on-page check are built in.
-By default **Send Enquiry** opens WhatsApp (+91 93450 54761) with all form details filled in, with an email fallback.
+By default **Send Enquiry** opens WhatsApp (+91 99444 06499) with all form details filled in, with an email fallback.
 To receive enquiries by email instead, create a free Formspree / Web3Forms / Getform form and paste its endpoint into
 `kEnquiryEndpoint` in `lib/content/site_content.dart`.
 

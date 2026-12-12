@@ -91,7 +91,7 @@ class WebPainter extends CustomPainter {
 
 /// Comic halftone dots that fade along a diagonal.
 class HalftonePainter extends CustomPainter {
-  HalftonePainter({this.color = AppColors.red, this.spacing = 14, this.maxDot = 2.6, this.fromTopLeft = true, this.opacity = .35});
+  HalftonePainter({this.color = AppColors.red, this.spacing = 22, this.maxDot = 2.6, this.fromTopLeft = true, this.opacity = .35});
   final Color color;
   final double spacing;
   final double maxDot;
@@ -108,7 +108,7 @@ class HalftonePainter extends CustomPainter {
         final px = x + shift;
         final d = fromTopLeft ? (px + y) / diag : ((size.width - px) + (size.height - y)) / diag;
         final r = maxDot * (1 - d * 1.6);
-        if (r > .35) canvas.drawCircle(Offset(px, y), r, p);
+        if (r > .55) canvas.drawCircle(Offset(px, y), r, p);
       }
     }
   }

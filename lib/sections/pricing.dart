@@ -95,9 +95,7 @@ class _PricingSectionState extends State<PricingSection> {
           const SizedBox(height: 14),
           Reveal(
             child: Text(
-              _currency.code == 'USD'
-                  ? 'Prices in US Dollars (USD). Price may vary depending on footage and complexity.'
-                  : 'Converted from base USD (\$) at approximate rates for ${_currency.code}. Price may vary depending on footage and complexity.',
+              '${_currency.countryLabel} · ${_monthly ? '20 Reels per Month | Up to 60 Seconds Each' : 'Up to 60 Seconds Per Reel'}. Price may vary depending on footage and complexity.',
               textAlign: TextAlign.center,
               style: AppText.body(13, color: AppColors.textMute),
             ),
@@ -236,7 +234,7 @@ class _PriceCardState extends State<_PriceCard> {
   Widget build(BuildContext context) {
     final t = widget.t;
     final hi = t.highlight;
-    final formattedPrice = formatConvertedPrice(t.amountUsd, widget.currency);
+    final formattedPrice = priceForTier(t.name, monthly: widget.monthly, currency: widget.currency);
     final priceSize = formattedPrice.length >= 6 ? 40.0 : (formattedPrice.length >= 5 ? 46.0 : 54.0);
     return MouseRegion(
       onEnter: (_) => setState(() => _h = true),
@@ -250,7 +248,7 @@ class _PriceCardState extends State<_PriceCard> {
           borderRadius: BorderRadius.circular(22),
           gradient: hi || _h ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.red, AppColors.blue]) : null,
           color: hi || _h ? null : AppColors.border,
-          boxShadow: [if (hi || _h) BoxShadow(color: AppColors.red.withValues(alpha: .25), blurRadius: 40, offset: const Offset(0, 20))],
+          boxShadow: [if (hi || _h) BoxShadow(color: AppColors.red.withValues(alpha: .22), blurRadius: 16, offset: const Offset(0, 10))],
         ),
         child: Container(
           padding: const EdgeInsets.all(30),
@@ -281,11 +279,6 @@ class _PriceCardState extends State<_PriceCard> {
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Text(widget.monthly ? '/ month' : '/ reel', style: AppText.body(14)),
                   ),
-                  if (widget.currency.code != 'USD')
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Text('(Base ${t.price})', style: AppText.body(12.5, color: AppColors.textMute)),
-                    ),
                 ],
               ),
               const SizedBox(height: 18),

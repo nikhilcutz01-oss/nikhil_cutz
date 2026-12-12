@@ -277,7 +277,7 @@ class _EnquiryFormState extends State<EnquiryForm> {
         border: Border.all(color: AppColors.border, width: 1.4),
         boxShadow: const [
           BoxShadow(color: AppColors.red, offset: Offset(10, 10)),
-          BoxShadow(color: Colors.black54, blurRadius: 40),
+          BoxShadow(color: Colors.black54, blurRadius: 16),
         ],
       ),
       padding: EdgeInsets.all(mobile ? 22 : 36),

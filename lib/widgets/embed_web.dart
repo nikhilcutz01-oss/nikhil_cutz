@@ -10,6 +10,7 @@ Widget videoEmbedPlayer(String url) {
   final src = dId != null
       ? 'https://drive.google.com/file/d/$dId/preview'
       : 'https://www.youtube-nocookie.com/embed/$ytId?autoplay=1&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=$ytId';
+
   return HtmlElementView.fromTagName(
     key: ValueKey('embed-${dId ?? ytId ?? url}'),
     tagName: 'iframe',

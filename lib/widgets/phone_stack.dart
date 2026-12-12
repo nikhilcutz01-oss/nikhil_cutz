@@ -40,7 +40,7 @@ class _PhoneStackCarouselState extends State<PhoneStackCarousel> with SingleTick
     super.initState();
     _pos.addListener(_onMove);
     _auto = Timer.periodic(widget.autoAdvance, (_) {
-      if (_touched || _hovering || !mounted || _n < 2) return;
+      if (_touched || _hovering || !mounted || _n < 2 || !TickerMode.valuesOf(context).enabled) return;
       _goTo(_index + 1 >= _n ? 0 : _index + 1);
     });
   }
@@ -148,20 +148,22 @@ class _PhoneStackCarouselState extends State<PhoneStackCarousel> with SingleTick
         for (final i in order) {
           final d = i - p;
           final ad = d.abs();
-          if (ad > 3.0) continue;
-          final scale = math.pow(.82, math.min(ad, 3.0)).toDouble();
+          if (ad > 2.2) continue;
+          final scale = math.pow(.82, math.min(ad, 2.2)).toDouble();
           final travel = ad <= 1 ? ad : 1 + (ad - 1) * .66;
           final x = cx + d.sign * travel * _spacing;
           final cw = phoneW * scale;
           final ch = phoneH * scale;
           final morph = Curves.easeOut.transform((1 - ad).clamp(0.0, 1.0));
-          final opacity = (3.0 - ad).clamp(0.0, 1.0);
+          final opacity = (2.2 - ad).clamp(0.0, 1.0);
           if (opacity <= 0) continue;
           final card = Transform(
             alignment: Alignment.center,
-            transform: Matrix4.identity()
-              ..setEntry(3, 2, .0012)
-              ..rotateY(-d.clamp(-1.0, 1.0) * .22),
+            transform: ad < .02
+                ? Matrix4.identity()
+                : (Matrix4.identity()
+                    ..setEntry(3, 2, .0012)
+                    ..rotateY(-d.clamp(-1.0, 1.0) * .22)),
             child: _StackCard(project: widget.items[i], seed: i, morph: morph, dim: math.min(ad, 1.2) * .55, onTap: () => _activate(i)),
           );
           cards.add(
@@ -265,34 +267,37 @@ class _StackCardState extends State<_StackCard> {
     final innerR = math.max(8.0, outerR - bezel);
     final localThumb = localThumbnailFor(p.videoUrl);
     final thumb = thumbnailFor(p.videoUrl);
-    final poster = Poster(icon: Icons.movie_rounded, seed: widget.seed);
+    Widget fallbackPoster() => Poster(icon: Icons.movie_rounded, seed: widget.seed);
 
     final screen = ClipRRect(
       borderRadius: BorderRadius.circular(innerR),
       child: Stack(
         fit: StackFit.expand,
         children: [
-          poster,
           if (localThumb != null)
             RepaintBoundary(
               child: Image.asset(
                 localThumb,
                 fit: BoxFit.cover,
-                filterQuality: FilterQuality.medium,
-                errorBuilder: (_, _, _) => poster,
+                cacheWidth: 540,
+                filterQuality: FilterQuality.low,
+                errorBuilder: (_, _, _) => fallbackPoster(),
               ),
             )
-          else if (thumb != null)
-            RepaintBoundary(
-              child: Image.network(
-                thumb,
-                fit: BoxFit.cover,
-                filterQuality: FilterQuality.medium,
-                errorBuilder: (_, _, _) => poster,
-                frameBuilder: (_, child, frame, sync) =>
-                    AnimatedOpacity(opacity: frame == null && !sync ? 0 : 1, duration: const Duration(milliseconds: 400), child: child),
+          else ...[
+            fallbackPoster(),
+            if (thumb != null)
+              RepaintBoundary(
+                child: Image.network(
+                  thumb,
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.low,
+                  errorBuilder: (_, _, _) => fallbackPoster(),
+                  frameBuilder: (_, child, frame, sync) =>
+                      AnimatedOpacity(opacity: frame == null && !sync ? 0 : 1, duration: const Duration(milliseconds: 400), child: child),
+                ),
               ),
-            ),
+          ],
           // Subtle bottom/top legibility gradient while keeping the video frame vivid
           const DecoratedBox(
             decoration: BoxDecoration(
@@ -380,16 +385,15 @@ class _StackCardState extends State<_StackCard> {
               borderRadius: BorderRadius.circular(outerR),
               border: Border.all(color: Color.lerp(AppColors.border, const Color(0xFF3A3F55), m)!, width: lerpDouble(1, 2, m)!),
               boxShadow: [
-                BoxShadow(color: Colors.black.withValues(alpha: .55), blurRadius: 24, offset: const Offset(0, 18)),
-                if (m > 0)
+                if (m > .4)
                   BoxShadow(
                     color: AppColors.blue.withValues(alpha: m * .9),
                     offset: Offset(8 * m, 8 * m),
                   ),
-                if (m > 0)
+                if (m > .5)
                   BoxShadow(
-                    color: AppColors.red.withValues(alpha: m * .35),
-                    blurRadius: 28,
+                    color: AppColors.red.withValues(alpha: m * .25),
+                    blurRadius: 14,
                   ),
               ],
             ),

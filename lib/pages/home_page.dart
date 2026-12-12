@@ -12,7 +12,7 @@ import '../sections/pricing.dart';
 import '../sections/process.dart';
 import '../sections/services.dart';
 import '../theme/app_theme.dart';
-import '../widgets/reel_logo.dart';
+import '../widgets/brand_logo.dart';
 import '../widgets/reveal.dart';
 import '../widgets/ui.dart';
 
@@ -52,6 +52,7 @@ class _HomePageState extends State<HomePage> {
   final _progress = ValueNotifier<double>(0);
   final _scrolled = ValueNotifier<bool>(false);
   final _active = ValueNotifier<Sec>(Sec.home);
+  double _lastProbePx = -999;
 
   @override
   void initState() {
@@ -65,7 +66,10 @@ class _HomePageState extends State<HomePage> {
     if ((nextProgress - _progress.value).abs() > .003 || nextProgress == 0 || nextProgress == 1) {
       _progress.value = nextProgress;
     }
-    _scrolled.value = p.pixels > 40;
+    final isScrolled = p.pixels > 40;
+    if (isScrolled != _scrolled.value) _scrolled.value = isScrolled;
+    if ((p.pixels - _lastProbePx).abs() < 28) return;
+    _lastProbePx = p.pixels;
     final probe = MediaQuery.sizeOf(context).height * .35;
     var current = Sec.home;
     for (final s in Sec.values) {
@@ -358,7 +362,18 @@ class _LogoState extends State<_Logo> {
         child: Semantics(
           label: 'Nikhil Cutz home',
           button: true,
-          child: AnimatedReelLogo(size: 42, hovered: _h),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedBrandEmblem(size: 38, hovered: _h),
+              const SizedBox(width: 11),
+              Text('NIKHIL', style: AppText.display(22)),
+              ShaderMask(
+                shaderCallback: (r) => const LinearGradient(colors: [AppColors.red, AppColors.blueGlow]).createShader(r),
+                child: Text(' CUTZ', style: AppText.display(22)),
+              ),
+            ],
+          ),
         ),
       ),
     );

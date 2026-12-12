@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Authentic vector logos for the Toolkit editing software cards.
+/// Authentic brand logos for the Toolkit editing software cards.
 class ToolLogo extends StatelessWidget {
   const ToolLogo({super.key, required this.short, this.size = 54});
   final String short;
@@ -11,6 +11,40 @@ class ToolLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (short == 'DR') {
+      return RepaintBoundary(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(size * .22),
+          child: Image.asset(
+            'assets/images/davinci_logo.png',
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            cacheWidth: 128,
+            cacheHeight: 128,
+          ),
+        ),
+      );
+    }
+    if (short == 'Cc') {
+      return RepaintBoundary(
+        child: Container(
+          width: size,
+          height: size,
+          padding: EdgeInsets.all(size * .18),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(size * .22),
+          ),
+          child: Image.asset(
+            'assets/images/capcut_logo.png',
+            fit: BoxFit.contain,
+            cacheWidth: 128,
+            cacheHeight: 128,
+          ),
+        ),
+      );
+    }
     return RepaintBoundary(
       child: SizedBox(
         width: size,
@@ -163,20 +197,27 @@ class AnimatedSocialLogo extends StatefulWidget {
 }
 
 class _AnimatedSocialLogoState extends State<AnimatedSocialLogo> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2800));
-  bool _running = false;
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+  bool _initialized = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final still = MediaQuery.disableAnimationsOf(context);
-    if (still && _running) {
-      _c.stop();
-      _c.value = .25;
-      _running = false;
-    } else if (!still && !_running) {
-      _c.repeat();
-      _running = true;
+    if (!_initialized) {
+      _initialized = true;
+      if (!MediaQuery.disableAnimationsOf(context)) {
+        _c.forward();
+      } else {
+        _c.value = 1.0;
+      }
+    }
+  }
+
+  @override
+  void didUpdateWidget(AnimatedSocialLogo old) {
+    super.didUpdateWidget(old);
+    if (widget.hovered && !old.hovered && !MediaQuery.disableAnimationsOf(context)) {
+      _c.forward(from: 0);
     }
   }
 
@@ -190,11 +231,11 @@ class _AnimatedSocialLogoState extends State<AnimatedSocialLogo> with SingleTick
   Widget build(BuildContext context) {
     return RepaintBoundary(
       child: AnimatedScale(
-        duration: const Duration(milliseconds: 240),
+        duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutBack,
         scale: widget.hovered ? 1.12 : 1.0,
         child: AnimatedRotation(
-          duration: const Duration(milliseconds: 280),
+          duration: const Duration(milliseconds: 260),
           curve: Curves.easeOutBack,
           turns: widget.hovered ? -.03 : 0,
           child: SizedBox(

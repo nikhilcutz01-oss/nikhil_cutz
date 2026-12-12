@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nikhil_cutz_portfolio/content/site_content.dart';
-import 'package:nikhil_cutz_portfolio/intro/reel_logo_intro.dart';
+import 'package:nikhil_cutz_portfolio/intro/brand_splash_intro.dart';
 import 'package:nikhil_cutz_portfolio/pages/home_page.dart';
 import 'package:nikhil_cutz_portfolio/sections/about.dart';
 import 'package:nikhil_cutz_portfolio/sections/contact.dart';
@@ -12,8 +12,8 @@ import 'package:nikhil_cutz_portfolio/sections/hero.dart';
 import 'package:nikhil_cutz_portfolio/sections/pricing.dart';
 import 'package:nikhil_cutz_portfolio/sections/process.dart';
 import 'package:nikhil_cutz_portfolio/theme/app_theme.dart';
+import 'package:nikhil_cutz_portfolio/widgets/brand_logo.dart';
 import 'package:nikhil_cutz_portfolio/widgets/platform_logos.dart';
-import 'package:nikhil_cutz_portfolio/widgets/reel_logo.dart';
 
 Future<void> _load(String family, List<String> files) async {
   final l = FontLoader(family);
@@ -35,7 +35,14 @@ void main() {
     ]);
   });
 
-  test('Portfolio and case study videos use Google Drive links with bundled local thumbnails', () {
+  test('Portfolio categories order, Drive links, thumbnails, and WhatsApp number match specs', () {
+    expect(portfolioCategories[0], 'All');
+    expect(portfolioCategories[1], 'Talking-Head');
+    expect(portfolioCategories[2], 'Real Estate');
+
+    expect(Contact.whatsappDisplay, '+91 99444 06499');
+    expect(Contact.whatsappNumber, '919944406499');
+
     for (final p in projects) {
       expect(driveId(p.videoUrl), isNotNull, reason: '${p.title} should use Google Drive');
       expect(youTubeId(p.videoUrl), isNull);
@@ -46,20 +53,51 @@ void main() {
       expect(youTubeId(c.videoUrl), isNull);
       expect(localThumbnailFor(c.videoUrl), isNotNull, reason: '${c.title} should have bundled local thumbnail');
     }
+
+    expect(projects.any((p) => p.category == 'Talking-Head' && driveId(p.videoUrl) == '1_clA5VsTConiTLWMPT2n2SaD9DjytBcC'), isTrue);
+    expect(projects.any((p) => p.category == 'UGC / Product Ads' && driveId(p.videoUrl) == '1xvI62xVaQJNHnipr2WEc9_kHHc1xBtLC'), isTrue);
+    expect(projects.any((p) => p.category == 'Business Reels' && driveId(p.videoUrl) == '1O7AEqRlQTej2BktPHmGewtwuAx8N8NT2'), isTrue);
+    expect(caseStudies.any((c) => c.category == 'UGC & Video Ads' && driveId(c.videoUrl) == '1xvI62xVaQJNHnipr2WEc9_kHHc1xBtLC'), isTrue);
   });
 
-  testWidgets('ReelLogoIntro renders without NIKHIL_CUTZ text and completes', (tester) async {
+  test('Country-based pricing table values match specification', () {
+    expect(priceForTier('Basic', monthly: true, currency: currencies[0]), '\$149');
+    expect(priceForTier('Standard', monthly: true, currency: currencies[0]), '\$229');
+    expect(priceForTier('Premium', monthly: true, currency: currencies[0]), '\$329');
+    expect(priceForTier('Basic', monthly: false, currency: currencies[0]), '\$10');
+    expect(priceForTier('Standard', monthly: false, currency: currencies[0]), '\$15');
+    expect(priceForTier('Premium', monthly: false, currency: currencies[0]), '\$22');
+
+    // India INR
+    final inr = currencyForCountry('India');
+    expect(priceForTier('Basic', monthly: true, currency: inr), '₹8,999');
+    expect(priceForTier('Standard', monthly: true, currency: inr), '₹14,999');
+    expect(priceForTier('Premium', monthly: true, currency: inr), '₹22,000');
+    expect(priceForTier('Basic', monthly: false, currency: inr), '₹499');
+    expect(priceForTier('Standard', monthly: false, currency: inr), '₹799');
+    expect(priceForTier('Premium', monthly: false, currency: inr), '₹1,499');
+
+    // UAE AED
+    final aed = currencyForCountry('United Arab Emirates');
+    expect(priceForTier('Basic', monthly: true, currency: aed), 'AED 549');
+    expect(priceForTier('Standard', monthly: true, currency: aed), 'AED 849');
+    expect(priceForTier('Premium', monthly: true, currency: aed), 'AED 1,199');
+    expect(priceForTier('Basic', monthly: false, currency: aed), 'AED 37');
+    expect(priceForTier('Standard', monthly: false, currency: aed), 'AED 55');
+    expect(priceForTier('Premium', monthly: false, currency: aed), 'AED 81');
+  });
+
+  testWidgets('BrandSplashIntro renders NIKHIL CUTZ and completes', (tester) async {
     var done = false;
     await tester.pumpWidget(
       MaterialApp(
         theme: buildTheme(),
-        home: ReelLogoIntro(onFinished: () => done = true),
+        home: BrandSplashIntro(onFinished: () => done = true),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 1200));
-    expect(find.text('NIKHIL_CUTZ'), findsNothing);
-    expect(find.text('NIKHIL CUTZ'), findsNothing);
-    await tester.pump(const Duration(milliseconds: 1600));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(AnimatedBrandEmblem), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 800));
     expect(done, isTrue);
   });
 
@@ -104,6 +142,8 @@ void main() {
     expect(find.byType(ToolLogo), findsNWidgets(4));
     expect(find.text('Cutting & pacing'), findsNothing);
     expect(find.text('Kinetic typography'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
   });
 
   testWidgets('About section renders Nikhil profile image', (tester) async {
@@ -125,9 +165,11 @@ void main() {
 
     expect(find.byType(Image), findsOneWidget);
     expect(find.text('PHOTO COMING SOON'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('Pricing defaults to USD Monthly first, Single second, and converts to INR', (tester) async {
+  testWidgets('Pricing defaults to USA USD Monthly first, Single second, and updates to India INR', (tester) async {
     selectedCurrencyNotifier.value = currencies.first;
     tester.view.physicalSize = const Size(1280, 1200);
     tester.view.devicePixelRatio = 1;
@@ -143,36 +185,36 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
 
-    // Monthly is first and active by default in USD
     final monthlyOffset = tester.getTopLeft(find.text('Monthly · 20 Reels')).dx;
     final singleOffset = tester.getTopLeft(find.text('Single Reel')).dx;
     expect(monthlyOffset, lessThan(singleOffset));
-    expect(find.text('\$199'), findsOneWidget);
-    expect(find.text('\$399'), findsOneWidget);
-    expect(find.text('\$699'), findsOneWidget);
-    expect(find.text('/ month'), findsNWidgets(3));
+    expect(find.text('\$149'), findsOneWidget);
+    expect(find.text('\$229'), findsOneWidget);
+    expect(find.text('\$329'), findsOneWidget);
 
-    // Switch to INR via currency dropdown
+    // Switch to India INR via dropdown
     await tester.ensureVisible(find.byType(DropdownButton<CurrencyOption>));
     await tester.tap(find.byType(DropdownButton<CurrencyOption>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('INR (₹)').last);
+    await tester.tap(find.text('India – INR (₹)').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('₹16,915'), findsOneWidget);
-    expect(find.text('(Base \$199)'), findsOneWidget);
+    expect(find.text('₹8,999'), findsOneWidget);
+    expect(find.text('₹14,999'), findsOneWidget);
+    expect(find.text('₹22,000'), findsOneWidget);
 
     // Switch to Single Reel
     await tester.tap(find.text('Single Reel'));
     await tester.pumpAndSettle();
-    expect(find.text('₹1,275'), findsOneWidget);
-    expect(find.text('/ reel'), findsNWidgets(3));
+    expect(find.text('₹499'), findsOneWidget);
+    expect(find.text('₹799'), findsOneWidget);
+    expect(find.text('₹1,499'), findsOneWidget);
   });
 
-  testWidgets('Contact section shows animated social logos and updates budget per selection', (tester) async {
+  testWidgets('Contact section shows animated social logos, new WhatsApp number, and updates budget per selection', (tester) async {
     selectedCurrencyNotifier.value = currencies.first;
     selectedPlanNotifier.value = null;
     tester.view.physicalSize = const Size(1280, 1200);
@@ -189,18 +231,16 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.pump(const Duration(seconds: 2));
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.byType(AnimatedSocialLogo), findsNWidgets(3));
+    expect(find.text('+91 99444 06499'), findsOneWidget);
     expect(find.text('Budget range (USD)'), findsOneWidget);
 
-    // Switch Project Type to Monthly retainer -> budget label stays USD, items update to monthly ranges
     await tester.ensureVisible(find.text('Monthly retainer'));
     await tester.tap(find.text('Monthly retainer'));
     await tester.pump();
 
-    // Switch Country to India -> currency & budget switch to INR
     final countryBtn = find.byType(DropdownButton<String>).first;
     await tester.ensureVisible(countryBtn);
     await tester.tap(countryBtn);
@@ -211,15 +251,5 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Budget range (INR)'), findsOneWidget);
-  });
-
-  testWidgets('AnimatedReelLogo renders without error', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(body: Center(child: AnimatedReelLogo(size: 48))),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(find.byType(AnimatedReelLogo), findsOneWidget);
   });
 }

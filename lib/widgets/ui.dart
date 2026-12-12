@@ -64,8 +64,8 @@ class _CtaButtonState extends State<CtaButton> {
                 ),
                 if (widget.primary)
                   BoxShadow(
-                    color: AppColors.red.withValues(alpha: active ? .55 : .3),
-                    blurRadius: active ? 34 : 20,
+                    color: AppColors.red.withValues(alpha: active ? .45 : .25),
+                    blurRadius: active ? 16 : 10,
                   ),
                 if (_focus) const BoxShadow(color: Colors.white, spreadRadius: 2),
               ],
@@ -294,7 +294,7 @@ class _ComicPanelState extends State<ComicPanel> {
                     duration: const Duration(milliseconds: 300),
                     opacity: _hover ? 1 : .35,
                     child: RepaintBoundary(
-                      child: CustomPaint(painter: HalftonePainter(color: widget.accent, fromTopLeft: false, opacity: .3, spacing: 11, maxDot: 2.2)),
+                      child: CustomPaint(painter: HalftonePainter(color: widget.accent, fromTopLeft: false, opacity: .3, spacing: 18, maxDot: 2.2)),
                     ),
                   ),
                 ),

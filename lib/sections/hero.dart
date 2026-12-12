@@ -48,10 +48,12 @@ class _HeroSectionState extends State<HeroSection> with TickerProviderStateMixin
     final h = math.max(size.height, mobile ? 640.0 : 740.0);
 
     return MouseRegion(
-      onHover: (e) {
-        final next = Offset(e.position.dx / size.width - .5, e.position.dy / size.height - .5);
-        if ((next - _pointer.value).distance > .008) _pointer.value = next;
-      },
+      onHover: mobile
+          ? null
+          : (e) {
+              final next = Offset(e.position.dx / size.width - .5, e.position.dy / size.height - .5);
+              if ((next - _pointer.value).distance > .008) _pointer.value = next;
+            },
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: wide ? h : 0),
         child: Stack(

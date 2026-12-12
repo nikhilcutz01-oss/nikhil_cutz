@@ -17,7 +17,7 @@ enum RevealStyle { rise, swingLeft, swingRight, zoom, slideLeft, slideRight }
 /// Animates its child in once it scrolls into view. Swing styles pivot from the
 /// top edge, like something swinging in on a line.
 class Reveal extends StatefulWidget {
-  const Reveal({super.key, required this.child, this.style = RevealStyle.rise, this.delay = Duration.zero, this.duration = const Duration(milliseconds: 850)});
+  const Reveal({super.key, required this.child, this.style = RevealStyle.rise, this.delay = Duration.zero, this.duration = const Duration(milliseconds: 450)});
   final Widget child;
   final RevealStyle style;
   final Duration delay;
@@ -33,25 +33,33 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
       if (s == AnimationStatus.completed && mounted) setState(() {});
     });
   late final Animation<double> _fade = Tween<double>(begin: 0, end: 1).animate(
-    CurvedAnimation(parent: _c, curve: const Interval(0, .625, curve: Curves.easeOut)),
+    CurvedAnimation(parent: _c, curve: const Interval(0, .7, curve: Curves.easeOut)),
   );
   ScrollController? _scroll;
   bool _started = false;
   bool _didInitialCheck = false;
+  double _lastScrollOffset = -9999;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final s = ScrollScope.of(context);
     if (s != _scroll) {
-      _scroll?.removeListener(_check);
+      _scroll?.removeListener(_onScroll);
       _scroll = s;
-      _scroll?.addListener(_check);
+      _scroll?.addListener(_onScroll);
     }
     if (!_didInitialCheck) {
       _didInitialCheck = true;
       SchedulerBinding.instance.addPostFrameCallback((_) => _check());
     }
+  }
+
+  void _onScroll() {
+    final off = _scroll?.offset ?? 0;
+    if ((off - _lastScrollOffset).abs() < 28) return;
+    _lastScrollOffset = off;
+    _check();
   }
 
   void _check() {
@@ -60,18 +68,22 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
     if (box == null || !box.hasSize || !box.attached) return;
     final top = box.localToGlobal(Offset.zero).dy;
     final vh = MediaQuery.sizeOf(context).height;
-    if (top < vh * .92 && top + box.size.height > 0) {
+    if (top < vh * .96 && top + box.size.height > 0) {
       _started = true;
-      _scroll?.removeListener(_check);
-      Future.delayed(widget.delay, () {
-        if (mounted) _c.forward();
-      });
+      _scroll?.removeListener(_onScroll);
+      if (widget.delay == Duration.zero) {
+        _c.forward();
+      } else {
+        Future.delayed(widget.delay, () {
+          if (mounted) _c.forward();
+        });
+      }
     }
   }
 
   @override
   void dispose() {
-    _scroll?.removeListener(_check);
+    _scroll?.removeListener(_onScroll);
     _c.dispose();
     super.dispose();
   }
@@ -86,30 +98,19 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
         child: widget.child,
         builder: (context, child) {
           final t = Curves.easeOutCubic.transform(_c.value);
-          final spring = Curves.easeOutBack.transform(_c.value);
-          Matrix4 m = Matrix4.identity();
-          Alignment origin = Alignment.center;
+          // Lightweight 2D transforms avoid expensive Skia 3D perspective warps on mobile scroll.
           switch (widget.style) {
             case RevealStyle.rise:
-              m = Matrix4.translationValues(0, 48 * (1 - t), 0);
+              return Transform.translate(offset: Offset(0, 28 * (1 - t)), child: child);
             case RevealStyle.zoom:
-              final s = .86 + .14 * spring;
-              m = Matrix4.diagonal3Values(s, s, 1);
+              return Transform.scale(scale: .92 + .08 * t, child: child);
             case RevealStyle.slideLeft:
-              m = Matrix4.translationValues(-70 * (1 - t), 0, 0);
-            case RevealStyle.slideRight:
-              m = Matrix4.translationValues(70 * (1 - t), 0, 0);
             case RevealStyle.swingLeft:
+              return Transform.translate(offset: Offset(-36 * (1 - t), 0), child: child);
+            case RevealStyle.slideRight:
             case RevealStyle.swingRight:
-              final dir = widget.style == RevealStyle.swingLeft ? -1 : 1;
-              origin = Alignment.topCenter;
-              m = Matrix4.identity()
-                ..setEntry(3, 2, .0012)
-                ..translateByDouble(dir * 90 * (1 - t), -30 * (1 - t), 0, 1)
-                ..rotateZ(dir * .22 * (1 - spring))
-                ..rotateX(-.5 * (1 - t));
+              return Transform.translate(offset: Offset(36 * (1 - t), 0), child: child);
           }
-          return Transform(transform: m, alignment: origin, child: child);
         },
       ),
     );
@@ -131,20 +132,28 @@ class _OnScreenState extends State<OnScreen> {
   ScrollController? _scroll;
   bool _visible = true;
   bool _didInitialCheck = false;
+  double _lastOffset = -9999;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final s = ScrollScope.of(context);
     if (s != _scroll) {
-      _scroll?.removeListener(_check);
+      _scroll?.removeListener(_onScroll);
       _scroll = s;
-      _scroll?.addListener(_check);
+      _scroll?.addListener(_onScroll);
     }
     if (!_didInitialCheck) {
       _didInitialCheck = true;
       SchedulerBinding.instance.addPostFrameCallback((_) => _check());
     }
+  }
+
+  void _onScroll() {
+    final off = _scroll?.offset ?? 0;
+    if ((off - _lastOffset).abs() < 40) return;
+    _lastOffset = off;
+    _check();
   }
 
   void _check() {
@@ -159,7 +168,7 @@ class _OnScreenState extends State<OnScreen> {
 
   @override
   void dispose() {
-    _scroll?.removeListener(_check);
+    _scroll?.removeListener(_onScroll);
     super.dispose();
   }
 

@@ -64,6 +64,8 @@ flutter:
 
   assets:
     - assets/images/nikhil.jpg
+    - assets/images/davinci_logo.png
+    - assets/images/capcut_logo.png
     - assets/thumbs/
 
   fonts:

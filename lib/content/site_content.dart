@@ -7,8 +7,8 @@ class Contact {
   static const email = 'nikhilcutz01@gmail.com';
   static const instagramHandle = '@nikhilcutz022';
   static const instagramUrl = 'https://www.instagram.com/nikhilcutz022/';
-  static const whatsappDisplay = '+91 93450 54761';
-  static const whatsappNumber = '919345054761';
+  static const whatsappDisplay = '+91 99444 06499';
+  static const whatsappNumber = '919944406499';
   static const location = 'Salem, Tamil Nadu, India';
   static const availability = 'Worldwide remote projects';
 
@@ -125,10 +125,12 @@ const _bundledDriveThumbs = <String>{
   '1B9gaXiJANJb7NONGiAPcnKU4hty4isuX',
   '1J4ZsWPzfjpSg5WAHj6YXeAwg0prs9fxq',
   '1zbNtauGtosF2-LI0dVHeTcjphOyGnndc',
-  '1R1X2a2anpQCRYJysOje3uIr53utpEbGA',
+  '1_clA5VsTConiTLWMPT2n2SaD9DjytBcC',
+  '1xvI62xVaQJNHnipr2WEc9_kHHc1xBtLC',
   '1Wbqmx7KV4Prn2mVmd4IFiTNOLh-s-uOD',
   '1wrcs2ruv3_qMD4G381zO4ltQgqj_gh4X',
   '16fXbRvCVuxOsMD5gA9LJoZse2zLmXtuq',
+  '1O7AEqRlQTej2BktPHmGewtwuAx8N8NT2',
   '1ylQ6-uGtBrMSbceo0SyCN7E-NZFLNfDe',
   '1r_KPh0eDYwXNfA1fKrOI-AYKgZqs7MDV',
 };
@@ -148,25 +150,9 @@ String? thumbnailFor(String url) {
   return ytId == null ? null : 'https://i.ytimg.com/vi/$ytId/hqdefault.jpg';
 }
 
-const portfolioCategories = ['All', 'Real Estate', 'Talking-Head', 'UGC / Product Ads', 'Podcast', 'Business Reels', 'Raw & Final'];
+const portfolioCategories = ['All', 'Talking-Head', 'Real Estate', 'UGC / Product Ads', 'Podcast', 'Business Reels', 'Raw & Final'];
 
 const projects = <Project>[
-  Project(
-    title: 'Real Estate Property Reel I',
-    category: 'Real Estate',
-    description: 'Property showcase reel with smooth walkthrough cuts, text callouts, music sync and contact CTA.',
-    style: 'Walkthrough · Callouts',
-    software: 'Premiere Pro',
-    videoUrl: 'https://drive.google.com/file/d/1a5G_CB-kVhzCI1UNX4YfFZxtpsCNwVyX/view?usp=drive_link',
-  ),
-  Project(
-    title: 'Real Estate Property Reel II',
-    category: 'Real Estate',
-    description: 'Dynamic property listing edit paced to beat drops with clean transitions and feature highlights.',
-    style: 'Pacing · Text highlights',
-    software: 'Premiere Pro · After Effects',
-    videoUrl: 'https://drive.google.com/file/d/1B9gaXiJANJb7NONGiAPcnKU4hty4isuX/view?usp=drive_link',
-  ),
   Project(
     title: 'Talking-Head Retention Edit I',
     category: 'Talking-Head',
@@ -184,12 +170,36 @@ const projects = <Project>[
     videoUrl: 'https://drive.google.com/file/d/1zbNtauGtosF2-LI0dVHeTcjphOyGnndc/view?usp=drive_link',
   ),
   Project(
+    title: 'Talking-Head Retention Edit III',
+    category: 'Talking-Head',
+    description: 'High-retention talking-head edit with crisp pacing, dynamic zooms, captions and sound design.',
+    style: 'Pacing · Sound design',
+    software: 'Premiere Pro · After Effects',
+    videoUrl: 'https://drive.google.com/file/d/1_clA5VsTConiTLWMPT2n2SaD9DjytBcC/view?usp=drive_link',
+  ),
+  Project(
+    title: 'Real Estate Property Reel I',
+    category: 'Real Estate',
+    description: 'Property showcase reel with smooth walkthrough cuts, text callouts, music sync and contact CTA.',
+    style: 'Walkthrough · Callouts',
+    software: 'Premiere Pro',
+    videoUrl: 'https://drive.google.com/file/d/1a5G_CB-kVhzCI1UNX4YfFZxtpsCNwVyX/view?usp=drive_link',
+  ),
+  Project(
+    title: 'Real Estate Property Reel II',
+    category: 'Real Estate',
+    description: 'Dynamic property listing edit paced to beat drops with clean transitions and feature highlights.',
+    style: 'Pacing · Text highlights',
+    software: 'Premiere Pro · After Effects',
+    videoUrl: 'https://drive.google.com/file/d/1B9gaXiJANJb7NONGiAPcnKU4hty4isuX/view?usp=drive_link',
+  ),
+  Project(
     title: 'UGC Product Ad I',
     category: 'UGC / Product Ads',
     description: 'Hook-first UGC product ad with quick cuts, benefit captions and a clear call to action.',
     style: 'Hook-focused · CTA',
     software: 'Premiere Pro · CapCut',
-    videoUrl: 'https://drive.google.com/file/d/1R1X2a2anpQCRYJysOje3uIr53utpEbGA/view?usp=drive_link',
+    videoUrl: 'https://drive.google.com/file/d/1xvI62xVaQJNHnipr2WEc9_kHHc1xBtLC/view?usp=drive_link',
   ),
   Project(
     title: 'UGC Product Ad II',
@@ -208,12 +218,20 @@ const projects = <Project>[
     videoUrl: 'https://drive.google.com/file/d/1wrcs2ruv3_qMD4G381zO4ltQgqj_gh4X/view?usp=drive_link',
   ),
   Project(
-    title: 'Business Promo Reel',
+    title: 'Business Promo Reel I',
     category: 'Business Reels',
     description: 'Brand & business promotional reel with music-synced cuts, smooth transitions and warm color correction.',
     style: 'Music sync · Color',
     software: 'Premiere Pro · DaVinci Resolve',
     videoUrl: 'https://drive.google.com/file/d/16fXbRvCVuxOsMD5gA9LJoZse2zLmXtuq/view?usp=drive_link',
+  ),
+  Project(
+    title: 'Business Promo Reel II',
+    category: 'Business Reels',
+    description: 'High-impact business showcase reel tailored for brand storytelling, social reach and conversions.',
+    style: 'Brand promo · Pacing',
+    software: 'Premiere Pro · DaVinci Resolve',
+    videoUrl: 'https://drive.google.com/file/d/1O7AEqRlQTej2BktPHmGewtwuAx8N8NT2/view?usp=drive_link',
   ),
   Project(
     title: 'Raw to Final Edit Breakdown I',
@@ -253,7 +271,7 @@ const caseStudies = <CaseStudy>[
     'A product brand had raw creator footage and needed an ad that stops the scroll.',
     'Rebuilt the edit around a hook in the first two seconds, product highlights, benefit captions and a CTA end card.',
     'Ad creative delivered in 9:16 and 1:1 for social placements.',
-    'https://drive.google.com/file/d/1R1X2a2anpQCRYJysOje3uIr53utpEbGA/view?usp=drive_link',
+    'https://drive.google.com/file/d/1xvI62xVaQJNHnipr2WEc9_kHHc1xBtLC/view?usp=drive_link',
   ),
   CaseStudy(
     'Podcast Episode → Clip Series',
@@ -319,76 +337,138 @@ const expectations = <Feature>[
 ];
 
 class CurrencyOption {
-  const CurrencyOption({required this.code, required this.symbol, required this.label, required this.ratePerUsd});
+  const CurrencyOption({
+    required this.code,
+    required this.symbol,
+    required this.label,
+    required this.countryLabel,
+    required this.monthlyPrices,
+    required this.singlePrices,
+    required this.customMonthlyLabel,
+  });
   final String code;
   final String symbol;
   final String label;
-  final double ratePerUsd;
+  final String countryLabel;
+  final (String, String, String) monthlyPrices;
+  final (String, String, String) singlePrices;
+  final String customMonthlyLabel;
 }
 
-/// Base currency is USD; approximate conversion rates for international preview.
+/// Official country/currency pricing table (Monthly 20 Reels & Single Reel).
 const currencies = <CurrencyOption>[
-  CurrencyOption(code: 'USD', symbol: '\$', label: 'USD (\$)', ratePerUsd: 1.0),
-  CurrencyOption(code: 'INR', symbol: '₹', label: 'INR (₹)', ratePerUsd: 85.0),
-  CurrencyOption(code: 'EUR', symbol: '€', label: 'EUR (€)', ratePerUsd: 0.93),
-  CurrencyOption(code: 'GBP', symbol: '£', label: 'GBP (£)', ratePerUsd: 0.79),
-  CurrencyOption(code: 'AED', symbol: 'AED ', label: 'AED (د.إ)', ratePerUsd: 3.67),
-  CurrencyOption(code: 'CAD', symbol: 'C\$', label: 'CAD (C\$)', ratePerUsd: 1.40),
-  CurrencyOption(code: 'AUD', symbol: 'A\$', label: 'AUD (A\$)', ratePerUsd: 1.54),
-  CurrencyOption(code: 'SGD', symbol: 'S\$', label: 'SGD (S\$)', ratePerUsd: 1.34),
+  CurrencyOption(
+    code: 'USD',
+    symbol: '\$',
+    label: 'USA – USD (\$)',
+    countryLabel: 'United States (USD)',
+    monthlyPrices: ('\$149', '\$229', '\$329'),
+    singlePrices: ('\$10', '\$15', '\$22'),
+    customMonthlyLabel: '\$330+',
+  ),
+  CurrencyOption(
+    code: 'EUR',
+    symbol: '€',
+    label: 'Europe – EUR (€)',
+    countryLabel: 'Europe (EUR)',
+    monthlyPrices: ('€139', '€219', '€319'),
+    singlePrices: ('€10', '€14', '€21'),
+    customMonthlyLabel: '€320+',
+  ),
+  CurrencyOption(
+    code: 'GBP',
+    symbol: '£',
+    label: 'UK – GBP (£)',
+    countryLabel: 'United Kingdom (GBP)',
+    monthlyPrices: ('£119', '£179', '£259'),
+    singlePrices: ('£8', '£12', '£17'),
+    customMonthlyLabel: '£260+',
+  ),
+  CurrencyOption(
+    code: 'AED',
+    symbol: 'AED ',
+    label: 'UAE – AED',
+    countryLabel: 'UAE (AED)',
+    monthlyPrices: ('AED 549', 'AED 849', 'AED 1,199'),
+    singlePrices: ('AED 37', 'AED 55', 'AED 81'),
+    customMonthlyLabel: 'AED 1,200+',
+  ),
+  CurrencyOption(
+    code: 'CAD',
+    symbol: 'C\$',
+    label: 'Canada – CAD (C\$)',
+    countryLabel: 'Canada (CAD)',
+    monthlyPrices: ('C\$219', 'C\$329', 'C\$479'),
+    singlePrices: ('C\$14', 'C\$22', 'C\$32'),
+    customMonthlyLabel: 'C\$480+',
+  ),
+  CurrencyOption(
+    code: 'AUD',
+    symbol: 'A\$',
+    label: 'Australia – AUD (A\$)',
+    countryLabel: 'Australia (AUD)',
+    monthlyPrices: ('A\$229', 'A\$349', 'A\$499'),
+    singlePrices: ('A\$15', 'A\$23', 'A\$34'),
+    customMonthlyLabel: 'A\$500+',
+  ),
+  CurrencyOption(
+    code: 'SGD',
+    symbol: 'S\$',
+    label: 'Singapore – SGD (S\$)',
+    countryLabel: 'Singapore (SGD)',
+    monthlyPrices: ('S\$199', 'S\$299', 'S\$429'),
+    singlePrices: ('S\$13', 'S\$20', 'S\$29'),
+    customMonthlyLabel: 'S\$430+',
+  ),
+  CurrencyOption(
+    code: 'INR',
+    symbol: '₹',
+    label: 'India – INR (₹)',
+    countryLabel: 'India (INR)',
+    monthlyPrices: ('₹8,999', '₹14,999', '₹22,000'),
+    singlePrices: ('₹499', '₹799', '₹1,499'),
+    customMonthlyLabel: '₹22,000+',
+  ),
 ];
 
 CurrencyOption currencyForCountry(String? country) => switch (country) {
-  'India' => currencies[1],
-  'Germany' || 'France' || 'Netherlands' => currencies[2],
-  'United Kingdom' => currencies[3],
-  'United Arab Emirates' => currencies[4],
-  'Canada' => currencies[5],
-  'Australia' => currencies[6],
-  'Singapore' => currencies[7],
+  'Germany' || 'France' || 'Netherlands' => currencies[1],
+  'United Kingdom' => currencies[2],
+  'United Arab Emirates' => currencies[3],
+  'Canada' => currencies[4],
+  'Australia' => currencies[5],
+  'Singapore' => currencies[6],
+  'India' => currencies[7],
   _ => currencies[0],
 };
 
-String _formatNumberForCurrency(int val, CurrencyOption currency) {
-  if (currency.code == 'INR') {
-    final s = val.toString();
-    if (s.length <= 3) return '${currency.symbol}$s';
-    final last3 = s.substring(s.length - 3);
-    var rest = s.substring(0, s.length - 3);
-    final groups = <String>[];
-    while (rest.length > 2) {
-      groups.insert(0, rest.substring(rest.length - 2));
-      rest = rest.substring(0, rest.length - 2);
-    }
-    if (rest.isNotEmpty) groups.insert(0, rest);
-    return '${currency.symbol}${groups.join(',')},$last3';
-  }
-  final s = val.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
-  return '${currency.symbol}$s';
-}
-
-String formatConvertedPrice(int amountUsd, CurrencyOption currency) {
-  if (currency.code == 'USD') return _formatNumberForCurrency(amountUsd, currency);
-  final val = (amountUsd * currency.ratePerUsd).round().clamp(1, 99999999);
-  return _formatNumberForCurrency(val, currency);
+String priceForTier(String tierName, {required bool monthly, required CurrencyOption currency}) {
+  final tuple = monthly ? currency.monthlyPrices : currency.singlePrices;
+  return switch (tierName) {
+    'Basic' => tuple.$1,
+    'Standard' => tuple.$2,
+    'Premium' => tuple.$3,
+    _ => tuple.$1,
+  };
 }
 
 List<String> budgetsFor({required CurrencyOption currency, required bool monthly}) {
-  String fmt(int usd) => formatConvertedPrice(usd, currency);
+  final m = currency.monthlyPrices;
+  final s = currency.singlePrices;
   if (monthly) {
     return [
-      '${fmt(199)} / month (Basic · 20 videos)',
-      '${fmt(399)} / month (Standard · 20 videos)',
-      '${fmt(699)} / month (Premium · 20 videos)',
-      '${fmt(700)}+ / month (Custom retainer)',
+      '${m.$1} / month (Basic · 20 reels)',
+      '${m.$2} / month (Standard · 20 reels)',
+      '${m.$3} / month (Premium · 20 reels)',
+      '${currency.customMonthlyLabel} / month (Custom retainer)',
       'Not sure yet',
     ];
   }
   return [
-    '${fmt(15)} – ${fmt(30)} (Single reel)',
-    '${fmt(30)} – ${fmt(50)} (Standard / Premium reel)',
-    '${fmt(50)} – ${fmt(150)} (Multi-reel / Custom edit)',
-    '${fmt(150)}+ (Full campaign / Long-form)',
+    '${s.$1} (Basic single reel)',
+    '${s.$2} (Standard single reel)',
+    '${s.$3} (Premium single reel)',
+    '${s.$3} – ${m.$1} (Multi-reel / Custom edit)',
     'Not sure yet',
   ];
 }
@@ -398,67 +478,66 @@ final selectedCurrencyNotifier = ValueNotifier<CurrencyOption>(currencies.first)
 final selectedPlanNotifier = ValueNotifier<({bool monthly, String tierName})?>(null);
 
 class PriceTier {
-  const PriceTier(this.name, this.price, this.amountUsd, this.features, {this.highlight = false});
+  const PriceTier(this.name, this.price, this.features, {this.highlight = false});
   final String name, price;
-  final int amountUsd;
   final List<String> features;
   final bool highlight;
 }
 
 const monthlyPricing = <PriceTier>[
-  PriceTier('Basic', '\$199', 199, [
-    '20 Short-Form Videos',
+  PriceTier('Basic', '\$149', [
+    '20 Reels per Month',
     'Clean cuts',
     'Simple captions',
     'Basic sound effects',
     'Basic transitions',
-    'Up to 60 seconds',
-    '2 Revisions',
+    'Up to 60 seconds each',
+    '3 Revisions',
   ]),
-  PriceTier('Standard', '\$399', 399, [
-    '20 Short-Form Videos',
+  PriceTier('Standard', '\$229', [
+    '20 Reels per Month',
     'Smooth transitions',
     'Basic color correction',
     'Sound effects',
     'Animated captions & highlighted words',
-    'Up to 60 seconds',
+    'Up to 60 seconds each',
     '3 Revisions',
   ], highlight: true),
-  PriceTier('Premium', '\$699', 699, [
-    '20 Short-Form Videos',
+  PriceTier('Premium', '\$329', [
+    '20 Reels per Month',
     'Advanced editing (fast cuts, zooms, effects, motion graphics)',
     'High-quality captions',
     'Professional color grading',
     'Sound effects & music sync',
-    'Up to 60 seconds',
-    'Unlimited revisions (fair use)',
+    'Up to 60 seconds each',
+    '3 Revisions',
   ]),
 ];
 
 const singleReelPricing = <PriceTier>[
-  PriceTier('Basic', '\$15', 15, [
+  PriceTier('Basic', '\$10', [
     'Clean cuts',
     'Simple captions',
     'Basic transitions',
     'Basic sound effects',
-    'Up to 60 seconds',
-    '2 Revisions',
+    'Up to 60 seconds per reel',
+    '3 Revisions',
   ]),
-  PriceTier('Standard', '\$30', 30, [
+  PriceTier('Standard', '\$15', [
     'Smooth transitions',
     'Animated captions & highlighted words',
     'Basic color correction',
     'Sound effects',
-    'Up to 60 seconds',
+    'Up to 60 seconds per reel',
     '3 Revisions',
   ], highlight: true),
-  PriceTier('Premium', '\$50', 50, [
+  PriceTier('Premium', '\$22', [
     'Advanced editing (fast cuts, zooms, effects, motion graphics)',
     'High-quality captions',
     'Professional color grading',
     'Sound effects & music sync',
-    'Up to 60 seconds',
-    'Unlimited revisions (fair use)',
+    'Up to 60 seconds per reel',
+    '3 Revisions',
   ]),
 ];
 

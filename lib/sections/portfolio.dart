@@ -318,11 +318,19 @@ class _CaseMediaState extends State<_CaseMedia> {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Poster(icon: _iconFor(widget.cs.category), seed: widget.seed),
                         if (localThumbnailFor(widget.cs.videoUrl) case final local?)
-                          Image.asset(local, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink())
-                        else if (thumbnailFor(widget.cs.videoUrl) case final t?)
-                          Image.network(t, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+                          Image.asset(
+                            local,
+                            fit: BoxFit.cover,
+                            cacheWidth: 540,
+                            filterQuality: FilterQuality.low,
+                            errorBuilder: (_, _, _) => Poster(icon: _iconFor(widget.cs.category), seed: widget.seed),
+                          )
+                        else ...[
+                          Poster(icon: _iconFor(widget.cs.category), seed: widget.seed),
+                          if (thumbnailFor(widget.cs.videoUrl) case final t?)
+                            Image.network(t, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+                        ],
                         if (!isEmbeddableVideo(widget.cs.videoUrl)) HoverPreview(url: widget.cs.videoUrl, active: _h),
                         Center(child: PlayBadge(size: 60, hot: _h)),
                       ],

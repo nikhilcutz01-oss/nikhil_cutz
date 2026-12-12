@@ -127,6 +127,7 @@ class _Portrait extends StatelessWidget {
                   Image.asset(
                     'assets/images/nikhil.jpg',
                     fit: BoxFit.cover,
+                    cacheWidth: 720,
                     alignment: const Alignment(0, -.25),
                     errorBuilder: (_, _, _) => RepaintBoundary(child: CustomPaint(painter: HalftonePainter(color: AppColors.red, opacity: .3))),
                   ),

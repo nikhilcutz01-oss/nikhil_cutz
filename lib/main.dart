@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'intro/brand_splash_intro.dart';
 import 'intro/intro_slot.dart';
-import 'intro/reel_logo_intro.dart';
 import 'pages/home_page.dart';
 import 'theme/app_theme.dart';
 
-/// Dribbble "Reel logo animation" inspired intro (without text).
+/// Fast razor-cut emblem splash intro.
 const IntroBuilder kIntroBuilder = _buildIntro;
-Widget _buildIntro(BuildContext context, VoidCallback onFinished) => ReelLogoIntro(onFinished: onFinished);
+Widget _buildIntro(BuildContext context, VoidCallback onFinished) => BrandSplashIntro(onFinished: onFinished);
 
 void main() => runApp(const NikhilCutzApp());
 

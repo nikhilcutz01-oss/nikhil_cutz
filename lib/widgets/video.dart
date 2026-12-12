@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
 import '../content/site_content.dart';
+import '../pages/home_page.dart';
 import '../theme/app_theme.dart';
 import 'embed.dart';
 import 'web_painters.dart';
@@ -29,8 +30,10 @@ class _EmbedLightbox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final h = math.min(size.height * .8, 760.0);
-    final w = math.min(h * 9 / 16, size.width * .92);
+    final mobile = context.isMobile;
+    final maxH = math.min(size.height * (mobile ? .74 : .8), 760.0);
+    final w = mobile ? math.min(size.width * .95, 440.0) : math.min(maxH * 9 / 16, size.width * .92);
+    final h = math.min(maxH, w * 16 / 9);
     return Center(
       child: Material(
         type: MaterialType.transparency,
@@ -42,20 +45,25 @@ class _EmbedLightbox extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(title, style: AppText.display(22), overflow: TextOverflow.ellipsis),
+                    child: Text(title, style: AppText.display(mobile ? 19 : 22), overflow: TextOverflow.ellipsis),
+                  ),
+                  IconButton(
+                    tooltip: 'Open in new tab',
+                    onPressed: () => openLink(url),
+                    icon: Icon(Icons.open_in_new_rounded, color: Colors.white70, size: mobile ? 20 : 22),
                   ),
                   IconButton(
                     tooltip: 'Close',
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded, color: Colors.white, size: 30),
+                    icon: Icon(Icons.close_rounded, color: Colors.white, size: mobile ? 26 : 30),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             SizedBox(
               width: w,
-              height: w * 16 / 9,
+              height: h,
               child: videoEmbedPlayer(url),
             ),
           ],
@@ -162,7 +170,7 @@ class _VideoLightboxState extends State<_VideoLightbox> {
                             opacity: _c.value.isPlaying ? 0 : 1,
                             child: Container(
                               color: Colors.black38,
-                              child: const Center(child: Icon(Icons.play_arrow_rounded, size: 80, color: Colors.white)),
+                              child: Center(child: Icon(Icons.play_arrow_rounded, size: context.isMobile ? 54 : 80, color: Colors.white)),
                             ),
                           ),
                           Align(
@@ -185,11 +193,13 @@ class _VideoLightboxState extends State<_VideoLightbox> {
                   children: [
                     IconButton(
                       tooltip: _c.value.isPlaying ? 'Pause' : 'Play',
+                      iconSize: context.isMobile ? 20 : 24,
                       onPressed: () => _c.value.isPlaying ? _c.pause() : _c.play(),
                       icon: Icon(_c.value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.white),
                     ),
                     IconButton(
                       tooltip: _c.value.volume == 0 ? 'Unmute' : 'Mute',
+                      iconSize: context.isMobile ? 20 : 24,
                       onPressed: () => _c.setVolume(_c.value.volume == 0 ? 1 : 0),
                       icon: Icon(_c.value.volume == 0 ? Icons.volume_off_rounded : Icons.volume_up_rounded, color: Colors.white),
                     ),
@@ -370,19 +380,18 @@ class PlayBadge extends StatefulWidget {
 }
 
 class _PlayBadgeState extends State<PlayBadge> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
-  bool _running = false;
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final still = MediaQuery.disableAnimationsOf(context);
-    if (still && _running) {
-      _c.stop();
-      _running = false;
-    } else if (!still && !_running) {
-      _c.repeat();
-      _running = true;
+  void didUpdateWidget(PlayBadge old) {
+    super.didUpdateWidget(old);
+    if (widget.hot != old.hot) {
+      if (widget.hot && !MediaQuery.disableAnimationsOf(context)) {
+        _c.repeat();
+      } else {
+        _c.stop();
+        _c.value = 0;
+      }
     }
   }
 
@@ -397,19 +406,24 @@ class _PlayBadgeState extends State<PlayBadge> with SingleTickerProviderStateMix
     final s = widget.size;
     return RepaintBoundary(
       child: SizedBox(
-        width: s * 1.8,
-        height: s * 1.8,
+        width: s * 1.6,
+        height: s * 1.6,
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Positioned.fill(
-              child: AnimatedBuilder(
-                animation: _c,
-                builder: (_, _) => CustomPaint(painter: _PulseRingPainter(t: _c.value, size: s)),
+            if (widget.hot)
+              Positioned.fill(
+                child: AnimatedBuilder(
+                  animation: _c,
+                  builder: (_, _) => CustomPaint(painter: _PulseRingPainter(t: _c.value, size: s)),
+                ),
+              )
+            else
+              Positioned.fill(
+                child: CustomPaint(painter: _PulseRingPainter(t: .22, size: s)),
               ),
-            ),
             AnimatedScale(
-              duration: const Duration(milliseconds: 250),
+              duration: const Duration(milliseconds: 220),
               scale: widget.hot ? 1.12 : 1,
               child: Container(
                 width: s,
@@ -418,10 +432,7 @@ class _PlayBadgeState extends State<PlayBadge> with SingleTickerProviderStateMix
                   shape: BoxShape.circle,
                   color: AppColors.red,
                   border: Border.all(color: Colors.white, width: 2.5),
-                  boxShadow: const [
-                    BoxShadow(color: AppColors.blue, offset: Offset(4, 4)),
-                    BoxShadow(color: Color(0x99E8202A), blurRadius: 24),
-                  ],
+                  boxShadow: const [BoxShadow(color: AppColors.blue, offset: Offset(4, 4))],
                 ),
                 child: Icon(Icons.play_arrow_rounded, color: Colors.white, size: s * .6),
               ),
