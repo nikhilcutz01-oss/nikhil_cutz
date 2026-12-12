@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
@@ -10,79 +11,264 @@ import '../theme/app_theme.dart';
 import 'embed.dart';
 import 'web_painters.dart';
 
-/// Opens a full-screen lightbox that streams [url]. Nothing loads until opened.
-Future<void> openVideo(BuildContext context, {required String url, required String title}) {
+/// Captures the global screen rectangle of [context] for shared-element modal expansion.
+Rect? rectOfContext(BuildContext context) {
+  final box = context.findRenderObject() as RenderBox?;
+  if (box == null || !box.hasSize || !box.attached) return null;
+  return box.localToGlobal(Offset.zero) & box.size;
+}
+
+/// Opens a UI-Layouts style shared-element Media Modal that smoothly expands from [originRect]
+/// over a blurred dark backdrop. Nothing streams until opened.
+Future<void> openVideo(
+  BuildContext context, {
+  required String url,
+  required String title,
+  Rect? originRect,
+}) {
+  final embed = isEmbeddableVideo(url);
   return showGeneralDialog(
     context: context,
     barrierDismissible: true,
-    barrierLabel: 'Close video',
-    barrierColor: Colors.black.withValues(alpha: .88),
-    transitionDuration: const Duration(milliseconds: 220),
-    pageBuilder: (_, _, _) => isEmbeddableVideo(url) ? _EmbedLightbox(url: url, title: title) : _VideoLightbox(url: url, title: title),
-    transitionBuilder: (_, a, _, child) => isEmbeddableVideo(url) ? child : FadeTransition(opacity: a, child: child),
+    barrierLabel: 'Close dialog',
+    barrierColor: Colors.transparent,
+    transitionDuration: const Duration(milliseconds: 340),
+    pageBuilder: (_, anim, _) => _MediaModalDialog(
+      url: url,
+      title: title,
+      embed: embed,
+      originRect: originRect,
+      animation: anim,
+    ),
+    transitionBuilder: (_, anim, _, child) => child,
   );
 }
 
-class _EmbedLightbox extends StatelessWidget {
-  const _EmbedLightbox({required this.url, required this.title});
+class _MediaModalDialog extends StatelessWidget {
+  const _MediaModalDialog({
+    required this.url,
+    required this.title,
+    required this.embed,
+    required this.originRect,
+    required this.animation,
+  });
+
   final String url, title;
+  final bool embed;
+  final Rect? originRect;
+  final Animation<double> animation;
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final mobile = context.isMobile;
-    final maxH = math.min(size.height * (mobile ? .74 : .8), 760.0);
-    final w = mobile ? math.min(size.width * .95, 440.0) : math.min(maxH * 9 / 16, size.width * .92);
-    final h = math.min(maxH, w * 16 / 9);
-    return Center(
-      child: Material(
-        type: MaterialType.transparency,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    final w = mobile ? math.min(size.width * .92, 420.0) : math.min(size.width * .78, 520.0);
+    final h = mobile ? math.min(size.height * .76, w * 1.48) : math.min(size.height * .84, 660.0);
+    final targetRect = Rect.fromCenter(center: size.center(Offset.zero), width: w, height: h);
+    final startRect = originRect ?? Rect.fromCenter(center: size.center(Offset.zero), width: w * .86, height: h * .86);
+    final curve = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+
+    return AnimatedBuilder(
+      animation: curve,
+      builder: (context, _) {
+        final t = curve.value.clamp(0.0, 1.0);
+        final rect = Rect.lerp(startRect, targetRect, t)!;
+        final radius = lerpDouble(14, 24, t)!;
+        final settled = t >= .88;
+
+        return Stack(
           children: [
-            SizedBox(
-              width: math.max(w, 280),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(title, style: AppText.display(mobile ? 18 : 22), overflow: TextOverflow.ellipsis),
+            // Blurred scrim matching ui-layouts bg-background/80 backdrop-blur-xs
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.of(context).pop(),
+                child: Opacity(
+                  opacity: t,
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
+                    child: const ColoredBox(color: Color(0xCC06070C)),
                   ),
-                  IconButton(
-                    tooltip: 'Open in new tab',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => openLink(url),
-                    icon: Icon(Icons.open_in_new_rounded, color: Colors.white70, size: mobile ? 18 : 22),
-                  ),
-                  IconButton(
-                    tooltip: 'Close',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.close_rounded, color: Colors.white, size: mobile ? 22 : 30),
-                  ),
-                ],
+                ),
               ),
             ),
-            const SizedBox(height: 8),
-            SizedBox(
-              width: w,
-              height: h,
-              child: videoEmbedPlayer(url),
+            Positioned.fromRect(
+              rect: rect,
+              child: Material(
+                type: MaterialType.transparency,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0E111D),
+                    borderRadius: BorderRadius.circular(radius),
+                    border: Border.all(color: const Color(0xFF28304A), width: 1.5),
+                    boxShadow: [
+                      BoxShadow(color: AppColors.red.withValues(alpha: .16 * t), blurRadius: 44, offset: const Offset(-6, -4)),
+                      BoxShadow(color: AppColors.blue.withValues(alpha: .2 * t), blurRadius: 48, offset: const Offset(6, 6)),
+                      BoxShadow(color: Colors.black.withValues(alpha: .65 * t), blurRadius: 32),
+                    ],
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    children: [
+                      if (rect.height > 96)
+                        Opacity(
+                          opacity: ((t - .35) / .65).clamp(0.0, 1.0),
+                          child: _MediaModalHeader(title: title, url: url, mobile: mobile),
+                        ),
+                      Expanded(
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            _MorphThumbBackdrop(url: url),
+                            if (settled)
+                              embed
+                                  ? videoEmbedPlayer(url, inModal: true)
+                                  : _VideoInlinePlayer(url: url, mobile: mobile),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ],
+        );
+      },
+    );
+  }
+}
+
+class _MediaModalHeader extends StatelessWidget {
+  const _MediaModalHeader({required this.title, required this.url, required this.mobile});
+  final String title, url;
+  final bool mobile;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: mobile ? 50 : 54,
+      padding: EdgeInsets.fromLTRB(mobile ? 16 : 20, 8, mobile ? 10 : 14, 8),
+      decoration: const BoxDecoration(
+        color: Color(0xFF131727),
+        border: Border(bottom: BorderSide(color: Color(0xFF232842))),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            margin: const EdgeInsets.only(right: 10),
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(colors: [AppColors.red, AppColors.blueGlow]),
+            ),
+          ),
+          Expanded(
+            child: Text(title, style: AppText.display(mobile ? 16 : 19), maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
+          const SizedBox(width: 8),
+          _ModalSquareButton(
+            tooltip: 'Open in new tab',
+            icon: Icons.open_in_new_rounded,
+            size: mobile ? 32 : 34,
+            iconSize: mobile ? 16 : 18,
+            onTap: () => openLink(url),
+          ),
+          const SizedBox(width: 8),
+          _ModalSquareButton(
+            tooltip: 'Close dialog',
+            icon: Icons.close_rounded,
+            size: mobile ? 32 : 34,
+            iconSize: mobile ? 18 : 20,
+            onTap: () => Navigator.of(context).pop(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ModalSquareButton extends StatefulWidget {
+  const _ModalSquareButton({
+    required this.tooltip,
+    required this.icon,
+    required this.size,
+    required this.iconSize,
+    required this.onTap,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final double size, iconSize;
+  final VoidCallback onTap;
+
+  @override
+  State<_ModalSquareButton> createState() => _ModalSquareButtonState();
+}
+
+class _ModalSquareButtonState extends State<_ModalSquareButton> {
+  bool _h = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: widget.tooltip,
+      child: Semantics(
+        button: true,
+        label: widget.tooltip,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _h = true),
+          onExit: (_) => setState(() => _h = false),
+          child: GestureDetector(
+            onTap: widget.onTap,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              width: widget.size,
+              height: widget.size,
+              decoration: BoxDecoration(
+                color: _h ? const Color(0xFF283050) : const Color(0xFF1C2138),
+                borderRadius: BorderRadius.circular(11),
+                border: Border.all(color: _h ? AppColors.blueGlow.withValues(alpha: .5) : const Color(0xFF2A314D)),
+              ),
+              child: Icon(widget.icon, color: Colors.white, size: widget.iconSize),
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-class _VideoLightbox extends StatefulWidget {
-  const _VideoLightbox({required this.url, required this.title});
-  final String url, title;
+class _MorphThumbBackdrop extends StatelessWidget {
+  const _MorphThumbBackdrop({required this.url});
+  final String url;
+
   @override
-  State<_VideoLightbox> createState() => _VideoLightboxState();
+  Widget build(BuildContext context) {
+    final local = localThumbnailFor(url);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const ColoredBox(color: Color(0xFF06070C)),
+        if (local != null)
+          Image.asset(local, fit: BoxFit.cover, color: Colors.black45, colorBlendMode: BlendMode.darken),
+        const Center(child: _WebSpinner()),
+      ],
+    );
+  }
 }
 
-class _VideoLightboxState extends State<_VideoLightbox> {
+class _VideoInlinePlayer extends StatefulWidget {
+  const _VideoInlinePlayer({required this.url, required this.mobile});
+  final String url;
+  final bool mobile;
+  @override
+  State<_VideoInlinePlayer> createState() => _VideoInlinePlayerState();
+}
+
+class _VideoInlinePlayerState extends State<_VideoInlinePlayer> {
   late final VideoPlayerController _c = VideoPlayerController.networkUrl(Uri.parse(widget.url));
   bool _error = false;
 
@@ -112,111 +298,76 @@ class _VideoLightboxState extends State<_VideoLightbox> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    final mobile = context.isMobile;
     final ready = _c.value.isInitialized;
-    final ar = ready ? _c.value.aspectRatio : 16 / 9;
-    double w = size.width * (mobile ? .94 : .78);
-    double h = w / ar;
-    final maxH = size.height * .78;
-    if (h > maxH) {
-      h = maxH;
-      w = h * ar;
-    }
-    return Center(
-      child: Material(
-        type: MaterialType.transparency,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: w,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(widget.title, style: AppText.display(mobile ? 18 : 26), overflow: TextOverflow.ellipsis),
-                  ),
-                  IconButton(
-                    tooltip: 'Close',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.close_rounded, color: Colors.white, size: mobile ? 22 : 30),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            Container(
-              width: w,
-              height: h,
-              decoration: BoxDecoration(
-                color: Colors.black,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.red, width: 2),
-                boxShadow: const [
-                  BoxShadow(color: AppColors.blue, offset: Offset(8, 8)),
-                  BoxShadow(color: Color(0x88E8202A), blurRadius: 60),
-                ],
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: _error
-                  ? Center(child: Text('This video could not be loaded.', style: AppText.body(15)))
-                  : !ready
-                  ? const Center(child: _WebSpinner())
-                  : GestureDetector(
-                      onTap: () => _c.value.isPlaying ? _c.pause() : _c.play(),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          VideoPlayer(_c),
-                          AnimatedOpacity(
-                            duration: const Duration(milliseconds: 200),
-                            opacity: _c.value.isPlaying ? 0 : 1,
-                            child: Container(
-                              color: Colors.black38,
-                              child: Center(child: Icon(Icons.play_arrow_rounded, size: mobile ? 44 : 80, color: Colors.white)),
-                            ),
+    final mobile = widget.mobile;
+    return Column(
+      children: [
+        Expanded(
+          child: ColoredBox(
+            color: Colors.black,
+            child: _error
+                ? Center(child: Text('This video could not be loaded.', style: AppText.body(15)))
+                : !ready
+                ? const Center(child: _WebSpinner())
+                : GestureDetector(
+                    onTap: () => _c.value.isPlaying ? _c.pause() : _c.play(),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Center(
+                          child: AspectRatio(
+                            aspectRatio: _c.value.aspectRatio > 0 ? _c.value.aspectRatio : 16 / 9,
+                            child: VideoPlayer(_c),
                           ),
-                          Align(
-                            alignment: Alignment.bottomCenter,
-                            child: VideoProgressIndicator(
-                              _c,
-                              allowScrubbing: true,
-                              padding: const EdgeInsets.all(0),
-                              colors: const VideoProgressColors(playedColor: AppColors.red, bufferedColor: Color(0x552563FF), backgroundColor: Colors.white12),
-                            ),
+                        ),
+                        AnimatedOpacity(
+                          duration: const Duration(milliseconds: 200),
+                          opacity: _c.value.isPlaying ? 0 : 1,
+                          child: Container(
+                            color: Colors.black38,
+                            child: Center(child: Icon(Icons.play_arrow_rounded, size: mobile ? 44 : 64, color: Colors.white)),
                           ),
-                        ],
-                      ),
+                        ),
+                        Align(
+                          alignment: Alignment.bottomCenter,
+                          child: VideoProgressIndicator(
+                            _c,
+                            allowScrubbing: true,
+                            padding: EdgeInsets.zero,
+                            colors: const VideoProgressColors(playedColor: AppColors.red, bufferedColor: Color(0x552563FF), backgroundColor: Colors.white12),
+                          ),
+                        ),
+                      ],
                     ),
-            ),
-            if (ready)
-              SizedBox(
-                width: w,
-                child: Row(
-                  children: [
-                    IconButton(
-                      tooltip: _c.value.isPlaying ? 'Pause' : 'Play',
-                      visualDensity: VisualDensity.compact,
-                      iconSize: mobile ? 18 : 24,
-                      onPressed: () => _c.value.isPlaying ? _c.pause() : _c.play(),
-                      icon: Icon(_c.value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.white),
-                    ),
-                    IconButton(
-                      tooltip: _c.value.volume == 0 ? 'Unmute' : 'Mute',
-                      visualDensity: VisualDensity.compact,
-                      iconSize: mobile ? 18 : 24,
-                      onPressed: () => _c.setVolume(_c.value.volume == 0 ? 1 : 0),
-                      icon: Icon(_c.value.volume == 0 ? Icons.volume_off_rounded : Icons.volume_up_rounded, color: Colors.white),
-                    ),
-                    const Spacer(),
-                    Text('${_fmt(_c.value.position)} / ${_fmt(_c.value.duration)}', style: AppText.body(mobile ? 11.5 : 13)),
-                  ],
-                ),
-              ),
-          ],
+                  ),
+          ),
         ),
-      ),
+        if (ready)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            color: const Color(0xFF131727),
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: _c.value.isPlaying ? 'Pause' : 'Play',
+                  visualDensity: VisualDensity.compact,
+                  iconSize: mobile ? 18 : 22,
+                  onPressed: () => _c.value.isPlaying ? _c.pause() : _c.play(),
+                  icon: Icon(_c.value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.white),
+                ),
+                IconButton(
+                  tooltip: _c.value.volume == 0 ? 'Unmute' : 'Mute',
+                  visualDensity: VisualDensity.compact,
+                  iconSize: mobile ? 18 : 22,
+                  onPressed: () => _c.setVolume(_c.value.volume == 0 ? 1 : 0),
+                  icon: Icon(_c.value.volume == 0 ? Icons.volume_off_rounded : Icons.volume_up_rounded, color: Colors.white),
+                ),
+                const Spacer(),
+                Text('${_fmt(_c.value.position)} / ${_fmt(_c.value.duration)}', style: AppText.body(mobile ? 11.5 : 13)),
+              ],
+            ),
+          ),
+      ],
     );
   }
 

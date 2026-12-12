@@ -84,7 +84,7 @@ class _PhoneStackCarouselState extends State<PhoneStackCarousel> with SingleTick
     _goTo(_index + dir);
   }
 
-  void _activate(int i) {
+  void _activate(int i, [Rect? originRect]) {
     _touched = true;
     _focus.requestFocus();
     if (i != _index || (_pos.value - i).abs() > .05) {
@@ -92,7 +92,7 @@ class _PhoneStackCarouselState extends State<PhoneStackCarousel> with SingleTick
       return;
     }
     final p = widget.items[i];
-    openVideo(context, url: p.videoUrl, title: p.title);
+    openVideo(context, url: p.videoUrl, title: p.title, originRect: originRect);
   }
 
   void _dragStart(DragStartDetails _) {
@@ -164,7 +164,13 @@ class _PhoneStackCarouselState extends State<PhoneStackCarousel> with SingleTick
                 : (Matrix4.identity()
                     ..setEntry(3, 2, .0012)
                     ..rotateY(-d.clamp(-1.0, 1.0) * .22)),
-            child: _StackCard(project: widget.items[i], seed: i, morph: morph, dim: math.min(ad, 1.2) * .55, onTap: () => _activate(i)),
+            child: _StackCard(
+              project: widget.items[i],
+              seed: i,
+              morph: morph,
+              dim: math.min(ad, 1.2) * .55,
+              onTap: (rect) => _activate(i, rect),
+            ),
           );
           cards.add(
             Positioned(
@@ -249,7 +255,7 @@ class _StackCard extends StatefulWidget {
   final int seed;
   final double morph; // 0 = flat card, 1 = full phone
   final double dim;
-  final VoidCallback onTap;
+  final ValueChanged<Rect?> onTap;
 
   @override
   State<_StackCard> createState() => _StackCardState();
@@ -319,7 +325,7 @@ class _StackCardState extends State<_StackCard> {
               opacity: ((m - .6) / .4).clamp(0.0, 1.0),
               child: Stack(
                 children: [
-                  Center(child: PlayBadge(size: 56, hot: _h)),
+                  Center(child: PlayBadge(size: context.isMobile ? 44 : 54, hot: _h)),
                   Positioned(
                     left: 16,
                     right: 16,
@@ -377,7 +383,7 @@ class _StackCardState extends State<_StackCard> {
         onEnter: (_) => setState(() => _h = true),
         onExit: (_) => setState(() => _h = false),
         child: GestureDetector(
-          onTap: widget.onTap,
+          onTap: () => widget.onTap(rectOfContext(context)),
           child: Container(
             padding: EdgeInsets.all(bezel),
             decoration: BoxDecoration(

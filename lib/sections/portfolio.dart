@@ -289,7 +289,12 @@ class _CaseMediaState extends State<_CaseMedia> {
       onEnter: (_) => setState(() => _h = true),
       onExit: (_) => setState(() => _h = false),
       child: GestureDetector(
-        onTap: () => openVideo(context, url: widget.cs.videoUrl, title: widget.cs.title),
+        onTap: () => openVideo(
+          context,
+          url: widget.cs.videoUrl,
+          title: widget.cs.title,
+          originRect: rectOfContext(context),
+        ),
         child: Semantics(
           button: true,
           label: 'Play ${widget.cs.title}',
@@ -309,10 +314,11 @@ class _CaseMediaState extends State<_CaseMedia> {
                 maxTilt: .1,
                 child: AspectRatio(
                   aspectRatio: 16 / 10,
-                  child: Container(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: Colors.black, width: 3),
+                      border: Border.all(color: _h ? AppColors.blueGlow.withValues(alpha: .7) : Colors.black, width: 3),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: Stack(
@@ -332,7 +338,24 @@ class _CaseMediaState extends State<_CaseMedia> {
                             Image.network(t, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink()),
                         ],
                         if (!isEmbeddableVideo(widget.cs.videoUrl)) HoverPreview(url: widget.cs.videoUrl, active: _h),
-                        Center(child: PlayBadge(size: 60, hot: _h)),
+                        Center(child: PlayBadge(size: context.isMobile ? 48 : 56, hot: _h)),
+                        Positioned(
+                          top: 10,
+                          right: 10,
+                          child: AnimatedOpacity(
+                            duration: const Duration(milliseconds: 180),
+                            opacity: _h ? 1 : .72,
+                            child: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: const Color(0xCC0E111D),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: Colors.white24),
+                              ),
+                              child: const Icon(Icons.open_in_full_rounded, size: 14, color: Colors.white),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
